@@ -8,7 +8,7 @@
 
   // ---------- mirror links (publish.ps1 rotates these) ----------
   const CURRENT_LINK = "https://OMalley1112.github.io/neon-arcade-yczbv/";
-  const MIRRORS = [];
+  const MIRRORS = ["https://OMalley1112.github.io/neon-arcade-uzh9k/", "https://OMalley1112.github.io/neon-arcade-ino5w/"];
 
   const $ = id => document.getElementById(id);
 
