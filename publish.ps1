@@ -56,6 +56,9 @@ $exists = gh repo view "$owner/$Name" --json name --jq .name 2>$null
 if ($exists) {
     git -C $site push -f origin main 2>&1 | Out-Null
 } else {
+    # fresh name: drop the old origin first, otherwise gh pushes the
+    # new site into the PREVIOUS repo (or refuses outright)
+    git -C $site remote remove origin 2>$null | Out-Null
     gh repo create $Name --public --source $site --push 2>&1 | Out-Null
 }
 if ($LASTEXITCODE -ne 0) { Write-Host "ERROR: could not push the repo (gh/git failed)." -ForegroundColor Red; exit 1 }
