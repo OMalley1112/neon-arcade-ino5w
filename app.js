@@ -7,8 +7,8 @@
   "use strict";
 
   // ---------- mirror links (publish.ps1 rotates these) ----------
-  const CURRENT_LINK = "https://OMalley1112.github.io/neon-arcade-uzh9k/";
-  const MIRRORS = [];
+  const CURRENT_LINK = "https://OMalley1112.github.io/neon-arcade-ino5w/";
+  const MIRRORS = ["https://OMalley1112.github.io/neon-arcade-uzh9k/", ];
 
   // ------------------------------------------------ background
   const bg = document.getElementById("bgCanvas");
