@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEON ARCADE — Unblocked Games · YouTube · Spotify · TikTok</title>
+<meta name="description" content="Free unblocked arcade: play games, watch YouTube, stream Spotify, watch TikTok — all in one place, no downloads.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<div class="shell">
+
+  <header class="hero">
+    <div class="logo">NEON<span class="logo-bolt">&#9889;</span>ARCADE</div>
+    <div class="tagline">unblocked games &nbsp;&middot;&nbsp; youtube &nbsp;&middot;&nbsp; spotify &nbsp;&middot;&nbsp; tiktok &nbsp;&middot;&nbsp; chatgpt</div>
+    <div class="ticker">
+      <div class="ticker-track" id="tickerTrack">
+        <span>&#127918; 5 ARCADE GAMES</span>
+        <span>&#9654; YOUTUBE BUILT IN</span>
+        <span>&#127925; SPOTIFY PLAYER</span>
+        <span>&#128241; TIKTOK FEED</span>
+        <span>&#129302; CHATGPT SHORTCUT</span>
+        <span>&#128279; FRESH LINK WHENEVER YOU NEED IT</span>
+        <span>&#9889; NO DOWNLOADS, NO INSTALL</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab-btn active" data-tab="home">&#127968; Home</button>
+    <button class="tab-btn" data-tab="games">&#127918; Games</button>
+    <button class="tab-btn" data-tab="youtube">&#9654; YouTube</button>
+    <button class="tab-btn" data-tab="spotify">&#127925; Spotify</button>
+    <button class="tab-btn" data-tab="tiktok">&#128241; TikTok</button>
+    <button class="tab-btn" data-tab="ai">&#129302; AI</button>
+    <button class="tab-btn" data-tab="links">&#128279; Links</button>
+  </nav>
+
+  <main>
+
+    <!-- ================= HOME ================= -->
+    <section class="panel active" id="panel-home">
+      <div class="cards">
+        <div class="card">
+          <div class="card-emoji">&#127918;</div>
+          <h3>Instant Games</h3>
+          <p>Snake, Flappy, Breakout, 2048 and Tic-Tac-Toe — all running right here in the page. Press start and go.</p>
+        </div>
+        <div class="card">
+          <div class="card-emoji">&#127909;</div>
+          <h3>Watch &amp; Listen</h3>
+          <p>YouTube, Spotify and TikTok are built into the site. Paste any link and it plays inline — no popups.</p>
+        </div>
+        <div class="card">
+          <div class="card-emoji">&#129302;</div>
+          <h3>AI Shortcut</h3>
+          <p>One click to ChatGPT (plus Claude &amp; Perplexity backups) — they open in a new tab since they can't be embedded.</p>
+        </div>
+        <div class="card">
+          <div class="card-emoji">&#128274;</div>
+          <h3>Link Shield</h3>
+          <p>If the school ever blocks this address, run <b>publish.ps1</b> and you get a brand-new working link in seconds. Old links keep working too.</p>
+        </div>
+      </div>
+      <div class="cta-row">
+        <button class="btn btn-primary" data-goto="games">&#9654; Play now</button>
+        <button class="btn" data-goto="youtube">Watch videos</button>
+        <button class="btn" data-goto="links">Copy site link</button>
+      </div>
+    </section>
+
+    <!-- ================= GAMES ================= -->
+    <section class="panel" id="panel-games">
+      <div class="game-picker" id="gamePicker">
+        <button class="game-chip active" data-game="snake">&#128013; Snake</button>
+        <button class="game-chip" data-game="flappy">&#128035; Flappy</button>
+        <button class="game-chip" data-game="breakout">&#129521; Breakout</button>
+        <button class="game-chip" data-game="g2048">&#128290; 2048</button>
+        <button class="game-chip" data-game="ttt">&#10060;&#9917; Tic-Tac-Toe</button>
+      </div>
+
+      <div class="game-stage">
+        <div class="game-frame">
+          <canvas id="gameCanvas" width="420" height="560"></canvas>
+          <div id="gameDom" class="game-dom hidden"></div>
+        </div>
+        <div class="game-side">
+          <div class="score-box"><span class="score-label">SCORE</span><span id="gameScore">0</span></div>
+          <div class="howto" id="gameHowto">Pick a game, then press START.</div>
+          <button class="btn btn-primary btn-block" id="gameStart">&#9654; START</button>
+          <button class="btn btn-block" id="gameReset">&#8635; RESET</button>
+          <div class="tip">Tip: on a phone, swipe on the game to steer.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= YOUTUBE ================= -->
+    <section class="panel" id="panel-youtube">
+      <div class="embed-bar">
+        <input id="ytInput" type="text" placeholder="Paste any YouTube link or Shorts link&hellip;" autocomplete="off">
+        <button class="btn btn-primary" id="ytGo">&#9654; Play</button>
+      </div>
+      <div class="embed-box">
+        <iframe id="ytFrame" src="https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ" title="YouTube player"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+      </div>
+      <p class="hint">Works with <code>watch?v=</code>, <code>youtu.be/</code> and <code>shorts/</code> links. If a video says "embedding disabled by owner", open it with the button below instead.</p>
+      <div class="cta-row">
+        <a class="btn" id="ytOpen" href="https://www.youtube.com" target="_blank" rel="noopener">Open on YouTube &#8599;</a>
+      </div>
+    </section>
+
+    <!-- ================= SPOTIFY ================= -->
+    <section class="panel" id="panel-spotify">
+      <div class="embed-bar">
+        <input id="spInput" type="text" placeholder="Paste a Spotify track / playlist link&hellip;" autocomplete="off">
+        <button class="btn btn-primary" id="spGo">&#9654; Play</button>
+      </div>
+      <div class="embed-box embed-tall">
+        <iframe id="spFrame" src="https://open.spotify.com/embed/playlist/37i9dQZF1DXcBWIGoYBM5M"
+                title="Spotify player" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+      </div>
+      <p class="hint">Preset: Today's Top Hits. Paste any <code>open.spotify.com</code> link to switch — works for tracks, albums and playlists.</p>
+    </section>
+
+    <!-- ================= TIKTOK ================= -->
+    <section class="panel" id="panel-tiktok">
+      <div class="embed-bar">
+        <input id="ttInput" type="text" placeholder="Paste a TikTok video link&hellip;" autocomplete="off">
+        <button class="btn btn-primary" id="ttGo">&#9654; Play</button>
+      </div>
+      <div class="embed-box embed-tall">
+        <iframe id="ttFrame" src="https://www.tiktok.com/embed/v2/7718853955261959438" title="TikTok player"
+                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+      </div>
+      <p class="hint">Some TikToks block being embedded — if the box looks blank, use the open button. Short <code>vm.tiktok.com</code> links need to be opened first, then copy the full link from the address bar.</p>
+      <div class="cta-row">
+        <a class="btn" id="ttOpen" href="https://www.tiktok.com/@tsw_unblocker1/video/7718853955261959438" target="_blank" rel="noopener">Open in new tab &#8599;</a>
+      </div>
+    </section>
+
+    <!-- ================= AI ================= -->
+    <section class="panel" id="panel-ai">
+      <div class="ai-hero">
+        <div class="ai-orb">&#129302;</div>
+        <h2>ChatGPT, one click away</h2>
+        <p class="hint">ChatGPT's security settings refuse to be embedded inside other sites (we checked — their server explicitly forbids it), so it opens in its own tab instead. That's the closest thing to "built in" that's actually possible.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary btn-big" href="https://chatgpt.com" target="_blank" rel="noopener">&#129302; Open ChatGPT</a>
+          <a class="btn btn-big" href="https://claude.ai" target="_blank" rel="noopener">&#128029; Claude</a>
+          <a class="btn btn-big" href="https://www.perplexity.ai" target="_blank" rel="noopener">&#128269; Perplexity</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= LINKS ================= -->
+    <section class="panel" id="panel-links">
+      <h2 class="section-title">&#128279; This site's links</h2>
+      <div class="link-row">
+        <span class="link-tag">CURRENT</span>
+        <span class="link-url" id="currentLink">&hellip;</span>
+        <button class="btn small" id="copyCurrent">Copy</button>
+      </div>
+
+      <h3 class="section-sub">Mirror links (all still alive)</h3>
+      <ul class="mirror-list" id="mirrorList"></ul>
+
+      <div class="note">
+        <b>Link got blocked?</b> Run <code>publish.ps1</code> in the site folder — it spins up a brand-new address
+        automatically and this page will list it here. Every old link keeps working forever, so you can keep a couple
+        in your bookmarks.
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    NEON ARCADE &mdash; built for fun &#9889; games run 100% in your browser, nothing is installed
+  </footer>
+
+</div>
+
+<script src="games.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
