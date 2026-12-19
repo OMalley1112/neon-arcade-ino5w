@@ -1,0 +1,4 @@
+# never publish credentials or local test pages
+email.json
+frametest.html
+*.log

@@ -27,6 +27,24 @@ body {
   overflow-x: hidden;
 }
 
+/* wallpapers (Settings tab) */
+body.wall-black   { background: #000; }
+body.wall-purple  { background: radial-gradient(1100px 800px at 50% -20%, #3d1073 0%, #14042e 55%, #05060f 100%); background-attachment: fixed; }
+body.wall-ocean   { background: radial-gradient(1100px 800px at 50% -20%, #0a4d68 0%, #062a3d 55%, #031018 100%); background-attachment: fixed; }
+body.wall-matrix  { background: radial-gradient(1100px 800px at 50% -20%, #03301a 0%, #04170e 55%, #010804 100%); background-attachment: fixed; }
+body.wall-sunset  { background: radial-gradient(1100px 800px at 50% -20%, #7a1e52 0%, #3b1049 55%, #12061c 100%); background-attachment: fixed; }
+body.wall-custom  { background-size: cover; background-position: center; background-attachment: fixed; }
+
+/* brightness dimmer (Settings tab) */
+#dimmer {
+  position: fixed; inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 9999;
+  transition: opacity 0.25s;
+}
+
 #bgCanvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 
 .shell { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; padding: 22px 14px 70px; }
@@ -239,7 +257,7 @@ h3.section-sub { font-size: 16px; color: var(--dim); margin: 18px 0 10px; letter
 
 .hidden { display: none !important; }
 
-/* ---- 2048 / tic-tac-toe DOM boards ---- */
+/* ---- DOM game boards ---- */
 .game-dom { width: 420px; max-width: 100%; }
 
 .grid2048 {
@@ -297,7 +315,7 @@ h3.section-sub { font-size: 16px; color: var(--dim); margin: 18px 0 10px; letter
 
 .ttt-status { text-align: center; margin-top: 12px; font-weight: 700; letter-spacing: 1px; color: var(--cyan); min-height: 24px; }
 
-/* ---------------- embeds ---------------- */
+/* ---------------- embeds / players ---------------- */
 .embed-bar { display: flex; gap: 8px; margin-bottom: 12px; }
 .embed-bar input {
   flex: 1;
@@ -310,6 +328,7 @@ h3.section-sub { font-size: 16px; color: var(--dim); margin: 18px 0 10px; letter
   color: var(--text);
   outline: none;
   transition: border-color 0.2s, box-shadow 0.2s;
+  min-width: 0;
 }
 .embed-bar input:focus { border-color: var(--cyan); box-shadow: 0 0 14px rgba(0, 240, 255, 0.25); }
 
@@ -326,8 +345,132 @@ h3.section-sub { font-size: 16px; color: var(--dim); margin: 18px 0 10px; letter
 .embed-box.embed-tall { aspect-ratio: 16 / 10; }
 .embed-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
-.hint { font-size: 13px; color: var(--dim); margin-top: 10px; line-height: 1.6; }
-.hint code, .note code { background: rgba(120, 140, 255, 0.15); padding: 1px 6px; border-radius: 6px; font-size: 12.5px; }
+.player-shell { margin-bottom: 14px; }
+.player-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--cyan);
+  padding: 4px 2px 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.player-actions { display: flex; align-items: center; gap: 12px; margin-top: 9px; flex-wrap: wrap; }
+.hint-inline { font-size: 12.5px; color: var(--dim); opacity: 0.8; }
+
+/* YouTube search results */
+.yt-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 12px;
+  margin-top: 6px;
+}
+.yt-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+}
+.yt-card:hover { transform: translateY(-4px); border-color: var(--cyan); box-shadow: 0 10px 26px rgba(0, 240, 255, 0.18); }
+.yt-card img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #000; }
+.yt-card .yt-meta { padding: 9px 10px 11px; }
+.yt-card .yt-t { font-size: 13px; font-weight: 700; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.yt-card .yt-a { font-size: 12px; color: var(--dim); margin-top: 4px; }
+
+.search-fallback { margin-top: 12px; font-size: 13.5px; color: var(--dim); line-height: 1.6; }
+.search-fallback a { color: var(--cyan); }
+
+/* ---------------- TikTok feed ---------------- */
+.feed-controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.feed-controls input {
+  flex: 1;
+  min-width: 190px;
+  font: inherit;
+  font-size: 14px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(5, 7, 20, 0.9);
+  color: var(--text);
+  outline: none;
+}
+.feed-controls input:focus { border-color: var(--mag); box-shadow: 0 0 14px rgba(255, 47, 208, 0.25); }
+
+.feed {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 640px;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  padding: 4px 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.35);
+  scrollbar-width: thin;
+  scrollbar-color: var(--vio) transparent;
+}
+.feed:empty::after {
+  content: "No videos yet — paste a TikTok link above and hit Add!";
+  display: block;
+  text-align: center;
+  color: var(--dim);
+  padding: 60px 20px;
+  font-size: 14px;
+}
+
+.feed-card {
+  position: relative;
+  flex: 0 0 auto;
+  height: 580px;
+  scroll-snap-align: center;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #000;
+  border: 1px solid rgba(120, 140, 255, 0.3);
+}
+.feed-embed, .feed-embed iframe { width: 100%; height: 100%; border: 0; }
+
+.feed-rail {
+  position: absolute;
+  right: 10px;
+  bottom: 76px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 2;
+}
+.rail-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 20px;
+  background: rgba(5, 7, 20, 0.72);
+  border: 1px solid rgba(120, 140, 255, 0.4);
+  border-radius: 999px;
+  padding: 9px 11px;
+  cursor: pointer;
+  color: var(--text);
+  transition: 0.15s;
+}
+.rail-btn:hover { transform: scale(1.12); border-color: var(--cyan); }
+.rail-btn span { font-size: 9.5px; letter-spacing: 1px; color: var(--dim); }
+
+.feed-caption {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  right: 70px;
+  font-size: 13px;
+  color: #fff;
+  text-shadow: 0 1px 6px #000;
+  z-index: 2;
+  pointer-events: none;
+}
 
 /* ---------------- AI ---------------- */
 .ai-hero {
@@ -346,6 +489,67 @@ h3.section-sub { font-size: 16px; color: var(--dim); margin: 18px 0 10px; letter
 @keyframes orb { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-12px) rotate(4deg); } }
 .ai-hero h2 { margin: 10px 0 8px; letter-spacing: 1px; }
 .ai-hero .hint { max-width: 620px; margin: 0 auto; }
+
+/* ---------------- settings ---------------- */
+.settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+
+.set-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+}
+.set-card h3 { color: var(--cyan); letter-spacing: 1px; margin-bottom: 12px; font-size: 17px; }
+.set-label { display: block; font-size: 13.5px; color: var(--dim); margin-bottom: 8px; }
+.set-card .btn { margin-top: 12px; }
+.set-card .hint { margin-top: 10px; }
+
+input[type="range"] {
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--vio), var(--cyan));
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--cyan);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.8);
+  cursor: pointer;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--cyan);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.8);
+  cursor: pointer;
+}
+
+.wall-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.wall-swatch {
+  height: 54px;
+  border-radius: 11px;
+  border: 2px solid var(--line);
+  cursor: pointer;
+  transition: 0.15s;
+}
+.wall-swatch:hover { transform: translateY(-3px); border-color: var(--cyan); }
+.wall-swatch.active { border-color: var(--lime); box-shadow: 0 0 14px rgba(125, 255, 106, 0.6); }
+.wall-neon   { background: linear-gradient(135deg, #05060f, #3d1073 45%, #0a4d68 80%, #05060f); }
+.wall-black  { background: #000; }
+.wall-purple { background: radial-gradient(circle at 50% 0%, #3d1073, #14042e 70%); }
+.wall-ocean  { background: radial-gradient(circle at 50% 0%, #0a4d68, #031018 70%); }
+.wall-matrix { background: radial-gradient(circle at 50% 0%, #03301a, #010804 70%); }
+.wall-sunset  { background: radial-gradient(circle at 50% 0%, #7a1e52, #12061c 70%); }
+.wall-upload { display: inline-block; margin-top: 12px; }
 
 /* ---------------- links ---------------- */
 .link-row {
@@ -396,6 +600,9 @@ h3.section-sub { font-size: 16px; color: var(--dim); margin: 18px 0 10px; letter
 }
 .note b { color: var(--text); }
 
+.hint { font-size: 13px; color: var(--dim); margin-top: 10px; line-height: 1.6; }
+.hint code, .note code { background: rgba(120, 140, 255, 0.15); padding: 1px 6px; border-radius: 6px; font-size: 12.5px; }
+
 /* ---------------- footer ---------------- */
 footer {
   margin-top: 34px;
@@ -413,4 +620,5 @@ footer {
   .game-side .score-box, .game-side .howto { flex: 1 1 100%; }
   .game-side .btn { flex: 1 1 40%; }
   .tip { flex: 1 1 100%; }
+  .feed-card { height: 500px; }
 }

@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NEON ARCADE — Unblocked Games · YouTube · Spotify · TikTok</title>
-<meta name="description" content="Free unblocked arcade: play games, watch YouTube, stream Spotify, watch TikTok — all in one place, no downloads.">
+<meta name="description" content="Free unblocked arcade: play games, watch YouTube, stream Spotify, scroll TikTok — all in one place, no downloads.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <canvas id="bgCanvas"></canvas>
+<div id="dimmer"></div>
 
 <div class="shell">
 
@@ -19,13 +20,13 @@
     <div class="tagline">unblocked games &nbsp;&middot;&nbsp; youtube &nbsp;&middot;&nbsp; spotify &nbsp;&middot;&nbsp; tiktok &nbsp;&middot;&nbsp; chatgpt</div>
     <div class="ticker">
       <div class="ticker-track" id="tickerTrack">
-        <span>&#127918; 5 ARCADE GAMES</span>
-        <span>&#9654; YOUTUBE BUILT IN</span>
+        <span>&#127918; 11 ARCADE GAMES</span>
+        <span>&#128270; SEARCH YOUTUBE IN-SITE</span>
+        <span>&#127916; TIKTOK FOR-YOU FEED</span>
         <span>&#127925; SPOTIFY PLAYER</span>
-        <span>&#128241; TIKTOK FEED</span>
         <span>&#129302; CHATGPT SHORTCUT</span>
+        <span>&#9889; SOUND &amp; LIGHT &amp; WALLPAPER SETTINGS</span>
         <span>&#128279; FRESH LINK WHENEVER YOU NEED IT</span>
-        <span>&#9889; NO DOWNLOADS, NO INSTALL</span>
       </div>
     </div>
   </header>
@@ -37,6 +38,7 @@
     <button class="tab-btn" data-tab="spotify">&#127925; Spotify</button>
     <button class="tab-btn" data-tab="tiktok">&#128241; TikTok</button>
     <button class="tab-btn" data-tab="ai">&#129302; AI</button>
+    <button class="tab-btn" data-tab="settings">&#9881; Settings</button>
     <button class="tab-btn" data-tab="links">&#128279; Links</button>
   </nav>
 
@@ -47,29 +49,34 @@
       <div class="cards">
         <div class="card">
           <div class="card-emoji">&#127918;</div>
-          <h3>Instant Games</h3>
-          <p>Snake, Flappy, Breakout, 2048 and Tic-Tac-Toe — all running right here in the page. Press start and go.</p>
+          <h3>11 Instant Games</h3>
+          <p>Snake, Flappy, Breakout, 2048, Tic-Tac-Toe, Tetris, Invaders, Pong, Memory, Simon and Mines — all in the page. Nothing to install, nothing to crash.</p>
         </div>
         <div class="card">
           <div class="card-emoji">&#127909;</div>
           <h3>Watch &amp; Listen</h3>
-          <p>YouTube, Spotify and TikTok are built into the site. Paste any link and it plays inline — no popups.</p>
+          <p>Search YouTube right inside the site and watch it in the big player. Scroll a TikTok For-You feed. Play any Spotify link you paste.</p>
         </div>
         <div class="card">
-          <div class="card-emoji">&#129302;</div>
-          <h3>AI Shortcut</h3>
-          <p>One click to ChatGPT (plus Claude &amp; Perplexity backups) — they open in a new tab since they can't be embedded.</p>
+          <div class="card-emoji">&#127916;</div>
+          <h3>Feed Mode</h3>
+          <p>The TikTok tab scrolls like the app — swipe up through videos, add any TikTok link to your own feed, it remembers them.</p>
+        </div>
+        <div class="card">
+          <div class="card-emoji">&#9881;</div>
+          <h3>Your Settings</h3>
+          <p>Change the sound volume, dim the screen and pick a wallpaper in the Settings tab. It remembers your choices.</p>
         </div>
         <div class="card">
           <div class="card-emoji">&#128274;</div>
           <h3>Link Shield</h3>
-          <p>If the school ever blocks this address, run <b>publish.ps1</b> and you get a brand-new working link in seconds. Old links keep working too.</p>
+          <p>Blocked? Run <b>publish.ps1</b> and get a brand-new link in seconds — it can even email the new link to you. Old links keep working.</p>
         </div>
       </div>
       <div class="cta-row">
         <button class="btn btn-primary" data-goto="games">&#9654; Play now</button>
-        <button class="btn" data-goto="youtube">Watch videos</button>
-        <button class="btn" data-goto="links">Copy site link</button>
+        <button class="btn" data-goto="youtube">&#128270; Search YouTube</button>
+        <button class="btn" data-goto="tiktok">&#127916; Open the feed</button>
       </div>
     </section>
 
@@ -81,6 +88,12 @@
         <button class="game-chip" data-game="breakout">&#129521; Breakout</button>
         <button class="game-chip" data-game="g2048">&#128290; 2048</button>
         <button class="game-chip" data-game="ttt">&#10060;&#9917; Tic-Tac-Toe</button>
+        <button class="game-chip" data-game="tetris">&#129521; Tetris</button>
+        <button class="game-chip" data-game="invader">&#128126; Invaders</button>
+        <button class="game-chip" data-game="pong">&#127955; Pong</button>
+        <button class="game-chip" data-game="memory">&#127183; Memory</button>
+        <button class="game-chip" data-game="simon">&#128302; Simon</button>
+        <button class="game-chip" data-game="mines">&#128163; Mines</button>
       </div>
 
       <div class="game-stage">
@@ -101,46 +114,54 @@
     <!-- ================= YOUTUBE ================= -->
     <section class="panel" id="panel-youtube">
       <div class="embed-bar">
-        <input id="ytInput" type="text" placeholder="Paste any YouTube link or Shorts link&hellip;" autocomplete="off">
-        <button class="btn btn-primary" id="ytGo">&#9654; Play</button>
+        <input id="ytInput" type="text" placeholder="Search YouTube for anything&hellip; or paste a video link" autocomplete="off">
+        <button class="btn btn-primary" id="ytGo">&#128270; Search</button>
       </div>
-      <div class="embed-box">
-        <iframe id="ytFrame" src="https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ" title="YouTube player"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+
+      <div class="player-shell">
+        <div class="player-title" id="ytTitle">Big Buck Bunny — press Search to find anything</div>
+        <div class="embed-box">
+          <iframe id="ytFrame" src="https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ?rel=0" title="YouTube player"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+        </div>
+        <div class="player-actions">
+          <a class="btn small" id="ytOpen" href="https://www.youtube.com/watch?v=aqz-KE-bpKQ" target="_blank" rel="noopener">Open on YouTube &#8599;</a>
+          <span class="hint-inline">Works with watch, youtu.be and Shorts links too.</span>
+        </div>
       </div>
-      <p class="hint">Works with <code>watch?v=</code>, <code>youtu.be/</code> and <code>shorts/</code> links. If a video says "embedding disabled by owner", open it with the button below instead.</p>
-      <div class="cta-row">
-        <a class="btn" id="ytOpen" href="https://www.youtube.com" target="_blank" rel="noopener">Open on YouTube &#8599;</a>
-      </div>
+
+      <div class="yt-results" id="ytResults"></div>
+      <div class="search-fallback" id="ytFallback"></div>
     </section>
 
     <!-- ================= SPOTIFY ================= -->
     <section class="panel" id="panel-spotify">
       <div class="embed-bar">
-        <input id="spInput" type="text" placeholder="Paste a Spotify track / playlist link&hellip;" autocomplete="off">
-        <button class="btn btn-primary" id="spGo">&#9654; Play</button>
+        <input id="spInput" type="text" placeholder="Search Spotify for a song&hellip;" autocomplete="off">
+        <button class="btn btn-primary" id="spSearch">&#128270; Find it</button>
       </div>
+      <div class="embed-bar">
+        <input id="spPaste" type="text" placeholder="&hellip;then paste the song / playlist link here to play it" autocomplete="off">
+        <button class="btn" id="spGo">&#9654; Play</button>
+      </div>
+
       <div class="embed-box embed-tall">
         <iframe id="spFrame" src="https://open.spotify.com/embed/playlist/37i9dQZF1DXcBWIGoYBM5M"
                 title="Spotify player" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
       </div>
-      <p class="hint">Preset: Today's Top Hits. Paste any <code>open.spotify.com</code> link to switch — works for tracks, albums and playlists.</p>
+      <p class="hint">Preset: Today's Top Hits. <b>Why two boxes?</b> Spotify blocks its search page from living inside other sites (their security policy), so Search opens a ready-to-go tab — paste the link back here and it plays right in the site. Works for tracks, albums and playlists.</p>
     </section>
 
-    <!-- ================= TIKTOK ================= -->
+    <!-- ================= TIKTOK FEED ================= -->
     <section class="panel" id="panel-tiktok">
-      <div class="embed-bar">
-        <input id="ttInput" type="text" placeholder="Paste a TikTok video link&hellip;" autocomplete="off">
-        <button class="btn btn-primary" id="ttGo">&#9654; Play</button>
+      <div class="feed-controls">
+        <input id="ttAdd" type="text" placeholder="Paste a TikTok link and add it to your feed&hellip;" autocomplete="off">
+        <button class="btn btn-primary" id="ttAddBtn">&#65291; Add</button>
+        <input id="ttSearchQ" type="text" placeholder="Search TikTok&hellip;" autocomplete="off">
+        <button class="btn" id="ttSearchBtn">&#128270; Search</button>
       </div>
-      <div class="embed-box embed-tall">
-        <iframe id="ttFrame" src="https://www.tiktok.com/embed/v2/7718853955261959438" title="TikTok player"
-                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
-      </div>
-      <p class="hint">Some TikToks block being embedded — if the box looks blank, use the open button. Short <code>vm.tiktok.com</code> links need to be opened first, then copy the full link from the address bar.</p>
-      <div class="cta-row">
-        <a class="btn" id="ttOpen" href="https://www.tiktok.com/@tsw_unblocker1/video/7718853955261959438" target="_blank" rel="noopener">Open in new tab &#8599;</a>
-      </div>
+      <div class="feed" id="ttFeed"><!-- cards injected --></div>
+      <p class="hint">Scroll like the app &mdash; videos snap into view and only load when you reach them. TikTok blocks its search page inside other sites, so Search opens a tab; paste any link back into Add to keep it in your feed.</p>
     </section>
 
     <!-- ================= AI ================= -->
@@ -153,6 +174,42 @@
           <a class="btn btn-primary btn-big" href="https://chatgpt.com" target="_blank" rel="noopener">&#129302; Open ChatGPT</a>
           <a class="btn btn-big" href="https://claude.ai" target="_blank" rel="noopener">&#128029; Claude</a>
           <a class="btn btn-big" href="https://www.perplexity.ai" target="_blank" rel="noopener">&#128269; Perplexity</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SETTINGS ================= -->
+    <section class="panel" id="panel-settings">
+      <div class="settings-grid">
+        <div class="set-card">
+          <h3>&#128266; Sound</h3>
+          <label class="set-label">Volume: <span id="volOut">70</span>%</label>
+          <input type="range" id="setVolume" min="0" max="100" value="70">
+          <button class="btn small" id="setBeep">&#128266; Test sound</button>
+          <p class="hint">Buttons and menu clicks make a soft blip at this volume. Set to 0 for silent.</p>
+        </div>
+
+        <div class="set-card">
+          <h3>&#128161; Light</h3>
+          <label class="set-label">Screen brightness: <span id="briOut">100</span>%</label>
+          <input type="range" id="setBrightness" min="40" max="100" value="100">
+          <p class="hint">Dims the whole screen — handy in a dark room or when you need the glow low.</p>
+        </div>
+
+        <div class="set-card">
+          <h3>&#127912; Wallpaper</h3>
+          <div class="wall-grid" id="wallGrid">
+            <button class="wall-swatch wall-neon active" data-wall="neon" title="Neon"></button>
+            <button class="wall-swatch wall-black" data-wall="black" title="Black"></button>
+            <button class="wall-swatch wall-purple" data-wall="purple" title="Deep purple"></button>
+            <button class="wall-swatch wall-ocean" data-wall="ocean" title="Ocean"></button>
+            <button class="wall-swatch wall-matrix" data-wall="matrix" title="Matrix"></button>
+            <button class="wall-swatch wall-sunset" data-wall="sunset" title="Sunset"></button>
+          </div>
+          <label class="btn small wall-upload">&#128247; Upload your own
+            <input type="file" id="setWallFile" accept="image/*" hidden>
+          </label>
+          <p class="hint">Pick a background or upload an image (it's saved in your browser only).</p>
         </div>
       </div>
     </section>
@@ -171,8 +228,8 @@
 
       <div class="note">
         <b>Link got blocked?</b> Run <code>publish.ps1</code> in the site folder — it spins up a brand-new address
-        automatically and this page will list it here. Every old link keeps working forever, so you can keep a couple
-        in your bookmarks.
+        automatically, and if you set up <code>email.json</code> it emails you the new link too. Every old link keeps
+        working forever, so you can keep a couple in your bookmarks. The Links tab always shows the live list.
       </div>
     </section>
 
@@ -185,6 +242,7 @@
 </div>
 
 <script src="games.js"></script>
+<script src="games2.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

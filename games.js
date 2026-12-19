@@ -599,10 +599,16 @@
   // ============================================================ registry
   window.Games = {
     snake, flappy, breakout, g2048, ttt,
-    mount(name, uiApi) {
+    // tear down whatever this registry has running (app.js calls this
+    // before handing the canvas to the other registry)
+    unmount() {
       if (current && current.unmount) current.unmount();
       cleanups.forEach(fn => { try { fn(); } catch (e) {} });
       cleanups = [];
+      current = null;
+    },
+    mount(name, uiApi) {
+      this.unmount();
       ui = uiApi;
       current = this[name];
       const isDom = name === "g2048" || name === "ttt";
