@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>doom v8</title>
+<style>body{background:#111;color:#0f0;font-family:monospace}#dos{width:640px;height:400px}</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/js-dos@8/dist/js-dos.css">
+<script src="https://cdn.jsdelivr.net/npm/js-dos@8/dist/js-dos.js"></script>
+</head><body>
+<h3>DOOM test v8</h3>
+<div id="dos"></div>
+<script>
+window.res = "pending";
+try {
+  var p = Dos(document.getElementById("dos"), { url: "doom.zip", autoStart: true });
+  window.res = "called:" + typeof p;
+  if (p && p.then) p.then(function(c){ window.res = "resolved:" + typeof c; })
+                    .catch(function(e){ window.res = "rej:" + e.message; });
+} catch (e) { window.res = "throw:" + e.message; }
+</script>
+</body></html>

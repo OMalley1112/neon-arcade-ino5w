@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>doom test</title>
+<style>body{background:#111;color:#0f0;font-family:monospace}#dos{width:640px;height:400px}</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/js-dos@7.5.0/dist/js-dos.css">
+<script src="https://cdn.jsdelivr.net/npm/js-dos@7.5.0/dist/js-dos.js"></script>
+</head><body>
+<h3>DOOM test</h3>
+<div id="dos"></div>
+<script>
+window.doomResult = "pending";
+try {
+  var p = Dos(document.getElementById("dos"), { url: "doom.zip" });
+  window.doomResult = "called:" + (p && typeof p.then === "function" ? "promise" : typeof p);
+  if (p && typeof p.then === "function") {
+    p.then(function (ci) { window.doomResult = "ok:" + Object.keys(ci || {}).join(","); })
+     .catch(function (e) { window.doomResult = "err:" + e.message; });
+  }
+} catch (e) { window.doomResult = "throw:" + e.message; }
+</script>
+</body></html>
