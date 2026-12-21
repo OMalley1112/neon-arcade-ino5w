@@ -32,6 +32,7 @@
     <div class="hero-right">
       <span class="pill pill-live"><i class="dot"></i> LIVE</span>
       <span class="pill" id="heroClock">&mdash;</span>
+      <button class="pill pill-btn" id="osEnter" title="Desktop mode: widgets, dock and windows">&#9638; OS MODE</button>
     </div>
   </header>
 
@@ -465,6 +466,86 @@
         <button class="btn small" data-goto="ai">AI</button>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- ================= OS MODE (desktop) ================= -->
+<div class="os-layer" id="osLayer" hidden>
+
+  <div class="os-sky" aria-hidden="true"></div>
+  <div class="os-snow" id="osSnow" aria-hidden="true"></div>
+
+  <div class="os-menubar">
+    <div class="os-mb-l">
+      <span class="os-logo">NEON<i>/</i>OS</span>
+      <div class="os-menuwrap">
+        <button class="os-menu" id="osMWindow" aria-haspopup="true">Window</button>
+        <div class="os-drop" id="osDropWindow" hidden></div>
+      </div>
+      <div class="os-menuwrap">
+        <button class="os-menu" id="osMHelp" aria-haspopup="true">Help</button>
+        <div class="os-drop" id="osDropHelp" hidden>
+          <b>Using OS mode</b>
+          <span>Drag a window by its title bar.</span>
+          <span>Red closes &middot; yellow hides &middot; green maximises.</span>
+          <span>Tap an app in the dock to open it.</span>
+          <span>Widgets are live &mdash; click Focus to log a session.</span>
+        </div>
+      </div>
+    </div>
+    <div class="os-mb-r">
+      <span class="os-pill" id="osNet">&#128268; online</span>
+      <span class="os-pill" id="osBatt">&#128267; &mdash;</span>
+      <button class="os-mode" id="osExit" title="Back to the tabbed site">CLEAN BROWSER</button>
+    </div>
+  </div>
+
+  <div class="os-desk" id="osDesk">
+
+    <!-- widgets -->
+    <div class="os-grid">
+      <div class="os-card os-c-time">
+        <div class="os-time" id="osTime">--:--</div>
+        <div class="os-day" id="osDay">&mdash;</div>
+        <div class="os-date" id="osDate">&mdash;</div>
+      </div>
+
+      <div class="os-card os-c-cal">
+        <div class="os-cal-h" id="osCalH">&mdash;</div>
+        <div class="os-cal-dow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+        <div class="os-cal-g" id="osCalG"></div>
+      </div>
+
+      <div class="os-card os-c-wx">
+        <div class="os-wx-city">New York <i>&#8599;</i></div>
+        <div class="os-wx-main"><span class="os-wx-t">4<sup>&deg;</sup></span><span class="os-wx-i">&#9729;&#65039;</span></div>
+        <div class="os-wx-c">Cloudy</div>
+        <div class="os-wx-hl">H:10&deg; &nbsp; L:3&deg;</div>
+        <div class="os-wx-hours" id="osWxH"></div>
+      </div>
+
+      <div class="os-card os-c-next">
+        <div class="os-next-h">Up next</div>
+        <label class="os-task"><input type="checkbox" data-task="0"><span>Water the plants</span><em>Today</em></label>
+        <label class="os-task"><input type="checkbox" data-task="1"><span>Review notes</span><em>Tomorrow</em></label>
+        <label class="os-task"><input type="checkbox" data-task="2"><span>Ship the site</span><em>Today</em></label>
+      </div>
+
+      <button class="os-card os-c-music" id="osMusicCard" type="button">
+        <span class="os-music-i">&#9834;</span>
+        <span class="os-music-t"><b>Music</b><i>Play your own songs</i></span>
+      </button>
+
+      <button class="os-card os-c-focus" id="osFocusCard" type="button" title="Click to log a focus session">
+        <span class="os-focus-r"><b id="osFocusN">0</b></span>
+        <span class="os-focus-l">focus sessions today</span>
+      </button>
+    </div>
+
+    <!-- windows are created here -->
+    <div class="os-wins" id="osWins"></div>
+
+    <div class="os-dock" id="osDock"></div>
   </div>
 </div>
 
