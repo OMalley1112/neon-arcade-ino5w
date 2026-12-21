@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NEON ARCADE — Unblocked Games · YouTube · TikTok · AI Chat</title>
-<meta name="description" content="Free unblocked arcade: play 11 games, watch YouTube, scroll TikTok, stream Spotify and chat with a built-in AI — all in one place, no downloads, no login.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<title>NEON ARCADE — DOOM · YouTube · TikTok · Spotify · AI</title>
+<meta name="description" content="Play DOOM in your browser, search YouTube and Spotify without leaving the page, scroll a TikTok feed and chat with a built-in AI. No login, no install.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23070a12'/><text y='.9em' font-size='84' x='6'>N</text></svg>">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -13,159 +13,205 @@
 <canvas id="bgCanvas"></canvas>
 <div id="dimmer"></div>
 
+<!-- update / reload -->
+<button class="upd" id="updBtn" title="Reload the site">
+  <svg viewBox="0 0 24 24" class="upd-ico" aria-hidden="true">
+    <path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <span class="upd-txt">UPDATE</span>
+</button>
+
 <div class="shell">
 
   <header class="hero">
-    <div class="logo">NEON<span class="logo-bolt">&#9889;</span>ARCADE</div>
-    <div class="tagline">unblocked games &nbsp;&middot;&nbsp; youtube &nbsp;&middot;&nbsp; tiktok &nbsp;&middot;&nbsp; spotify &nbsp;&middot;&nbsp; ai chat</div>
-    <div class="ticker">
-      <div class="ticker-track" id="tickerTrack">
-        <span>&#127918; 11 ARCADE GAMES</span>
-        <span>&#129302; AI CHAT BUILT IN &mdash; NO LOGIN</span>
-        <span>&#128270; SEARCH YOUTUBE IN-SITE</span>
-        <span>&#127916; TIKTOK PROFILE IMPORT</span>
-        <span>&#127925; SPOTIFY PLAYER</span>
-        <span>&#9889; SOUND &amp; LIGHT &amp; WALLPAPER SETTINGS</span>
-        <span>&#128279; FRESH LINK WHENEVER YOU NEED IT</span>
-      </div>
+    <div class="hero-left">
+      <div class="logo">NEON<span class="logo-slash">/</span>ARCADE</div>
+      <div class="tagline">one tab &mdash; doom, video, music, chat</div>
+    </div>
+    <div class="hero-right">
+      <span class="pill pill-live"><i class="dot"></i> LIVE</span>
+      <span class="pill" id="heroClock">&mdash;</span>
     </div>
   </header>
 
+  <div class="ticker">
+    <div class="ticker-track" id="tickerTrack">
+      <span>DOOM 1993 RUNS RIGHT HERE</span>
+      <span>SEARCH YOUTUBE WITHOUT LEAVING THE PAGE</span>
+      <span>SPOTIFY SEARCH + PLAY IN-SITE</span>
+      <span>TIKTOK FEED THAT REMEMBERS YOUR VIDEOS</span>
+      <span>BUILT-IN AI &mdash; NO ACCOUNT</span>
+      <span>BLOCKED? ONE RUN OF publish.ps1 = NEW LINK</span>
+    </div>
+  </div>
+
   <nav class="tabs" id="tabs">
-    <button class="tab-btn active" data-tab="home">&#127968; Home</button>
-    <button class="tab-btn" data-tab="games">&#127918; Games</button>
-    <button class="tab-btn" data-tab="youtube">&#9654; YouTube</button>
-    <button class="tab-btn" data-tab="spotify">&#127925; Spotify</button>
-    <button class="tab-btn" data-tab="tiktok">&#128241; TikTok</button>
-    <button class="tab-btn" data-tab="ai">&#129302; AI</button>
-    <button class="tab-btn" data-tab="settings">&#9881; Settings</button>
-    <button class="tab-btn" data-tab="links">&#128279; Links</button>
+    <button class="tab-btn active" data-tab="home"><i>01</i>Home</button>
+    <button class="tab-btn" data-tab="doom"><i>02</i>DOOM</button>
+    <button class="tab-btn" data-tab="youtube"><i>03</i>YouTube</button>
+    <button class="tab-btn" data-tab="spotify"><i>04</i>Spotify</button>
+    <button class="tab-btn" data-tab="tiktok"><i>05</i>TikTok</button>
+    <button class="tab-btn" data-tab="ai"><i>06</i>AI</button>
+    <button class="tab-btn" data-tab="settings"><i>07</i>Settings</button>
+    <button class="tab-btn" data-tab="links"><i>08</i>Links</button>
   </nav>
 
   <main>
 
     <!-- ================= HOME ================= -->
     <section class="panel active" id="panel-home">
-      <div class="cards">
-        <div class="card">
-          <div class="card-emoji">&#127918;</div>
-          <h3>11 Instant Games</h3>
-          <p>Snake, Flappy, Breakout, 2048, Tic-Tac-Toe, Tetris, Invaders, Pong, Memory, Simon and Mines — all in the page. Nothing to install, nothing to crash.</p>
-        </div>
-        <div class="card">
-          <div class="card-emoji">&#127909;</div>
-          <h3>Watch &amp; Listen</h3>
-          <p>Search YouTube right inside the site and watch it in the big player. Scroll a TikTok For-You feed. Play any Spotify link you paste.</p>
-        </div>
-        <div class="card">
-          <div class="card-emoji">&#127916;</div>
-          <h3>Feed Mode</h3>
-          <p>The TikTok tab scrolls like the app — swipe up through videos, paste any link to add it, or import a whole profile at once. It remembers them forever.</p>
-        </div>
-        <div class="card">
-          <div class="card-emoji">&#129302;</div>
-          <h3>AI Chat, built in</h3>
-          <p>A real chat box right here — ask homework questions, jokes, ideas, anything. No login, no API key, no opening another site. It keeps your conversation.</p>
-        </div>
-        <div class="card">
-          <div class="card-emoji">&#9881;</div>
-          <h3>Your Settings</h3>
-          <p>Change the sound volume, dim the screen and pick a background in the Settings tab — including uploading your own image. It remembers your choices.</p>
-        </div>
-        <div class="card">
-          <div class="card-emoji">&#128274;</div>
-          <h3>Link Shield</h3>
-          <p>Blocked? Run <b>publish.ps1</b> and get a brand-new link in seconds — it can even email the new link to you. Old links keep working.</p>
-        </div>
+
+      <div class="hero-band">
+        <h1 class="hero-h1">PLAY <em>DOOM</em>,<br>WATCH <em>ANYTHING</em>,<br>ASK <em>ANYTHING</em>.</h1>
+        <p class="hero-sub">
+          No install, no login, no school-blocked redirects. Everything below runs inside this one page &mdash;
+          the 1993 shooter, a YouTube search box, a Spotify player, a TikTok feed and an AI you can just talk to.
+        </p>
       </div>
-      <div class="cta-row">
-        <button class="btn btn-primary" data-goto="games">&#9654; Play now</button>
-        <button class="btn" data-goto="ai">&#129302; Ask the AI</button>
-        <button class="btn" data-goto="youtube">&#128270; Search YouTube</button>
-        <button class="btn" data-goto="tiktok">&#127916; Open the feed</button>
+
+      <div class="launch">
+        <button class="tile tile-doom" data-goto="doom">
+          <span class="tile-idx">01</span>
+          <span class="tile-name">DOOM</span>
+          <span class="tile-desc">shareware v1.666, boots in about two seconds</span>
+        </button>
+        <button class="tile" data-goto="youtube">
+          <span class="tile-idx">02</span>
+          <span class="tile-name">YouTube</span>
+          <span class="tile-desc">type a song, a clip, a lecture &mdash; it plays here</span>
+        </button>
+        <button class="tile" data-goto="spotify">
+          <span class="tile-idx">03</span>
+          <span class="tile-name">Spotify</span>
+          <span class="tile-desc">search the whole catalogue, no app, no account</span>
+        </button>
+        <button class="tile" data-goto="tiktok">
+          <span class="tile-idx">04</span>
+          <span class="tile-name">TikTok</span>
+          <span class="tile-desc">a feed you build yourself, saved forever</span>
+        </button>
+        <button class="tile" data-goto="ai">
+          <span class="tile-idx">05</span>
+          <span class="tile-name">AI chat</span>
+          <span class="tile-desc">homework, jokes, ideas &mdash; straight from this page</span>
+        </button>
+      </div>
+
+      <div class="ledger">
+        <div class="ledger-row">
+          <span class="ledger-k">RUNS ON</span>
+          <span class="ledger-v">your browser only &mdash; nothing is downloaded, nothing is installed</span>
+        </div>
+        <div class="ledger-row">
+          <span class="ledger-k">ACCOUNT</span>
+          <span class="ledger-v">never asked for, never needed</span>
+        </div>
+        <div class="ledger-row">
+          <span class="ledger-k">YOUR STUFF</span>
+          <span class="ledger-v">feed, settings and chat are stored in this browser and nowhere else</span>
+        </div>
+        <div class="ledger-row">
+          <span class="ledger-k">BLOCKED?</span>
+          <span class="ledger-v">run <code>publish.ps1</code> &mdash; brand-new address in seconds, every old one keeps working</span>
+        </div>
       </div>
     </section>
 
-    <!-- ================= GAMES ================= -->
-    <section class="panel" id="panel-games">
-      <div class="game-picker" id="gamePicker">
-        <button class="game-chip active" data-game="snake">&#128013; Snake</button>
-        <button class="game-chip" data-game="flappy">&#128035; Flappy</button>
-        <button class="game-chip" data-game="breakout">&#129521; Breakout</button>
-        <button class="game-chip" data-game="g2048">&#128290; 2048</button>
-        <button class="game-chip" data-game="ttt">&#10060;&#9917; Tic-Tac-Toe</button>
-        <button class="game-chip" data-game="tetris">&#129521; Tetris</button>
-        <button class="game-chip" data-game="invader">&#128126; Invaders</button>
-        <button class="game-chip" data-game="pong">&#127955; Pong</button>
-        <button class="game-chip" data-game="memory">&#127183; Memory</button>
-        <button class="game-chip" data-game="simon">&#128302; Simon</button>
-        <button class="game-chip" data-game="mines">&#128163; Mines</button>
+    <!-- ================= DOOM ================= -->
+    <section class="panel" id="panel-doom">
+      <div class="yt-head">
+        <div class="yt-brand yt-brand-doom">DOOM</div>
+        <div class="yt-head-note">shareware 1.666 &middot; runs in-page</div>
       </div>
 
-      <div class="game-stage">
-        <div class="game-frame">
-          <canvas id="gameCanvas" width="420" height="560"></canvas>
-          <div id="gameDom" class="game-dom hidden"></div>
+      <div class="doom-shell" id="doomStage">
+        <div class="doom-screen"><canvas id="doomCanvas" width="640" height="400"></canvas></div>
+        <div class="doom-side">
+          <div class="doom-state"><i class="dot"></i><span id="doomState">idle</span></div>
+          <button class="btn btn-primary btn-block" id="doomStart">&#9654; START DOOM</button>
+          <button class="btn btn-block" id="doomRestart">&#8635; RESTART</button>
+          <button class="btn btn-block" id="doomFull">&#9974; FULLSCREEN</button>
+          <div class="doom-keys">
+            <div><b>W A S D</b> move</div>
+            <div><b>CTRL</b> fire</div>
+            <div><b>SPACE</b> open / use</div>
+            <div><b>SHIFT</b> run</div>
+            <div><b>1&ndash;7</b> weapons</div>
+            <div><b>ESC</b> menu</div>
+          </div>
+          <p class="hint">Click the screen once so it takes your keyboard. Leave the tab and it pauses by itself.</p>
         </div>
-        <div class="game-side">
-          <div class="score-box"><span class="score-label">SCORE</span><span id="gameScore">0</span></div>
-          <div class="howto" id="gameHowto">Pick a game, then press START.</div>
-          <button class="btn btn-primary btn-block" id="gameStart">&#9654; START</button>
-          <button class="btn btn-block" id="gameReset">&#8635; RESET</button>
-          <div class="tip">Tip: on a phone, swipe on the game to steer.</div>
-        </div>
+      </div>
+
+      <div class="note">
+        This is the original 1993 shareware, emulated in the page. Nothing is installed and nothing leaves your machine.
       </div>
     </section>
 
     <!-- ================= YOUTUBE ================= -->
     <section class="panel" id="panel-youtube">
-      <div class="embed-bar">
-        <input id="ytInput" type="text" placeholder="Search YouTube for anything&hellip; or paste a video link" autocomplete="off">
-        <button class="btn btn-primary" id="ytGo">&#128270; Search</button>
+      <div class="yt-head">
+        <div class="yt-brand"><span class="yt-mark"></span>NEON<span class="yt-brand-sub">Video</span></div>
+        <div class="yt-search">
+          <input id="ytInput" type="text" placeholder="Search" autocomplete="off">
+          <button id="ytGo" title="Search" aria-label="Search">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
       </div>
 
-      <div class="quick-row" id="ytQuick">
-        <button class="quick-chip">Minecraft speedrun</button>
-        <button class="quick-chip">funny moments</button>
-        <button class="quick-chip">phonk mix</button>
-        <button class="quick-chip">roblox edits</button>
-        <button class="quick-chip">sports highlights</button>
-        <button class="quick-chip">chill lofi</button>
+      <div class="yt-filters" id="ytQuick">
+        <button class="yt-filter active">All</button>
+        <button class="yt-filter">Minecraft speedrun</button>
+        <button class="yt-filter">funny moments</button>
+        <button class="yt-filter">phonk mix</button>
+        <button class="yt-filter">roblox edits</button>
+        <button class="yt-filter">sports highlights</button>
+        <button class="yt-filter">chill lofi</button>
       </div>
 
-      <div class="player-shell">
-        <div class="player-title" id="ytTitle">Big Buck Bunny — press Search to find anything</div>
-        <div class="embed-box">
+      <div class="yt-watch" id="ytWatch">
+        <div class="yt-player">
           <iframe id="ytFrame" src="https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ?rel=0" title="YouTube player"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
         </div>
-        <div class="player-actions">
-          <a class="btn small" id="ytOpen" href="https://www.youtube.com/watch?v=aqz-KE-bpKQ" target="_blank" rel="noopener">Open on YouTube &#8599;</a>
-          <span class="hint-inline">Works with watch, youtu.be and Shorts links too.</span>
+        <div class="yt-watch-meta">
+          <h2 class="yt-watch-title" id="ytTitle">Big Buck Bunny &mdash; press Search to find anything</h2>
+          <div class="yt-watch-actions">
+            <a class="btn small" id="ytOpen" href="https://www.youtube.com/watch?v=aqz-KE-bpKQ" target="_blank" rel="noopener">Open on YouTube &#8599;</a>
+            <span class="hint-inline">Watch, youtu.be and Shorts links all work.</span>
+          </div>
         </div>
       </div>
 
-      <div class="yt-results" id="ytResults"></div>
-      <div class="search-fallback" id="ytFallback"></div>
+      <div class="yt-status hint" id="ytFallback"></div>
+      <div class="yt-list" id="ytResults"></div>
     </section>
 
     <!-- ================= SPOTIFY ================= -->
     <section class="panel" id="panel-spotify">
-      <div class="embed-bar">
-        <input id="spInput" type="text" placeholder="Type a song, artist or lyric and press Search&hellip;" autocomplete="off">
-        <button class="btn btn-primary" id="spSearch">&#128270; Search</button>
+      <div class="yt-head">
+        <div class="yt-brand yt-brand-spotify"><span class="yt-mark yt-mark-green"></span>NEON<span class="yt-brand-sub">Music</span></div>
+        <div class="yt-search">
+          <input id="spInput" type="text" placeholder="Song, artist or lyric" autocomplete="off">
+          <button id="spSearch" title="Search" aria-label="Search">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
       </div>
 
-      <div class="quick-row" id="spQuick">
-        <button class="quick-chip">never gonna give you up</button>
-        <button class="quick-chip">blinding lights</button>
-        <button class="quick-chip">phonk mix</button>
-        <button class="quick-chip">minecraft volume alpha</button>
-        <button class="quick-chip">drift phonk</button>
-        <button class="quick-chip">lofi beats</button>
+      <div class="yt-filters" id="spQuick">
+        <button class="yt-filter active">All</button>
+        <button class="yt-filter">never gonna give you up</button>
+        <button class="yt-filter">blinding lights</button>
+        <button class="yt-filter">phonk mix</button>
+        <button class="yt-filter">minecraft volume alpha</button>
+        <button class="yt-filter">drift phonk</button>
+        <button class="yt-filter">lofi beats</button>
       </div>
 
-      <div class="sp-status hint" id="spStatus">Search runs right here in the tab &mdash; results appear below, click one and it plays instantly.</div>
+      <div class="sp-status hint" id="spStatus">Search runs right here &mdash; results land below, click one and it plays.</div>
       <div class="sp-results" id="spResults"></div>
 
       <div class="embed-box embed-tall">
@@ -174,33 +220,70 @@
       </div>
 
       <div class="embed-bar embed-bar-sub">
-        <input id="spPaste" type="text" placeholder="Have a link already? Paste a song / playlist link here&hellip;" autocomplete="off">
+        <input id="spPaste" type="text" placeholder="Have a link already? Paste a song / playlist link&hellip;" autocomplete="off">
         <button class="btn" id="spGo">&#9654; Play</button>
       </div>
-      <p class="hint">Search looks through Spotify's catalogue live from your browser and lists tracks, albums and playlists &mdash; no app, no login, no leaving the site. You can still paste any open.spotify.com link to jump straight to it. Works for tracks, albums and playlists.</p>
+      <p class="hint">Search reads Spotify's catalogue live from your browser &mdash; no app, no login, no leaving the site. Tracks, albums and playlists all work.</p>
     </section>
 
-    <!-- ================= TIKTOK FEED ================= -->
-    <section class="panel" id="panel-tiktok">
-      <div class="feed-controls">
-        <input id="ttAdd" type="text" placeholder="Paste a TikTok link and add it to your feed&hellip;" autocomplete="off">
-        <button class="btn btn-primary" id="ttAddBtn">&#65291; Add</button>
+    <!-- ================= TIKTOK ================= -->
+    <section class="panel panel-flush" id="panel-tiktok">
+
+      <div class="tt-bar">
+        <div class="tt-tabs">
+          <button class="tt-tab">Following</button>
+          <button class="tt-tab active">For You</button>
+        </div>
+        <div class="tt-bar-actions">
+          <button class="tt-iconbtn" id="ttSearchOpen" title="Search">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+          <button class="tt-iconbtn tt-plus" id="ttAddOpen" title="Add videos">+</button>
+        </div>
+      </div>
+
+      <div class="tt-searchrow" id="ttSearchRow" hidden>
         <input id="ttSearchQ" type="text" placeholder="Search TikTok&hellip;" autocomplete="off">
-        <button class="btn" id="ttSearchBtn">&#128270; Search</button>
-      </div>
-
-      <div class="feed-controls feed-controls-sub">
-        <input id="ttProfile" type="text" placeholder="Paste a TikTok PROFILE link (tiktok.com/@someone) to import every video from it&hellip;" autocomplete="off">
-        <button class="btn" id="ttProfileBtn">&#128229; Import profile</button>
-      </div>
-
-      <div class="quick-row" id="ttQuick">
-        <button class="quick-chip" data-tt="https://www.tiktok.com/@compass_82/video/7717757971890982157">&#10133; compass_82 &mdash; my video</button>
-        <button class="quick-chip" data-tt-profile="@compass_82">&#128229; all of @compass_82</button>
+        <button class="btn small" id="ttSearchBtn">Go</button>
+        <button class="btn small tt-close" id="ttSearchClose">&times;</button>
       </div>
 
       <div class="feed" id="ttFeed"><!-- cards injected --></div>
-      <p class="hint">Scroll like the app &mdash; videos snap into view and only load when you reach them. <b>Import profile</b> pulls every video from any TikTok page and keeps them forever. TikTok blocks its own search page inside other sites, so Search opens a tab; paste any link back into Add to keep it here.</p>
+
+      <nav class="tt-nav">
+        <button class="tt-navbtn active"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z" fill="currentColor"/></svg><span>Home</span></button>
+        <button class="tt-navbtn" id="ttDiscover"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Discover</span></button>
+        <button class="tt-navbtn tt-navplus" id="ttNavPlus">+</button>
+        <button class="tt-navbtn"><svg viewBox="0 0 24 24"><path d="M4 6h16v11H8l-4 3z" fill="currentColor"/></svg><span>Inbox</span></button>
+        <button class="tt-navbtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="currentColor"/></svg><span>Profile</span></button>
+      </nav>
+
+      <!-- add / import sheet -->
+      <div class="tt-sheet" id="ttSheet" hidden>
+        <div class="tt-sheet-in">
+          <div class="tt-sheet-head">
+            <b>Add to your feed</b>
+            <button class="tt-iconbtn" id="ttSheetClose">&times;</button>
+          </div>
+
+          <div class="tt-field">
+            <input id="ttAdd" type="text" placeholder="Paste a TikTok video link" autocomplete="off">
+            <button class="btn btn-primary" id="ttAddBtn">Add</button>
+          </div>
+
+          <div class="tt-field">
+            <input id="ttProfile" type="text" placeholder="Paste a profile link (tiktok.com/@someone)" autocomplete="off">
+            <button class="btn" id="ttProfileBtn">Import all</button>
+          </div>
+
+          <div class="quick-row" id="ttQuick">
+            <button class="quick-chip" data-tt="https://www.tiktok.com/@compass_82/video/7717757971890982157">+ compass_82 &mdash; one video</button>
+            <button class="quick-chip" data-tt-profile="@compass_82">Import @compass_82</button>
+          </div>
+
+          <p class="hint">Import pulls every video off a profile page and keeps them in this browser for good. TikTok blocks its own search inside other sites, so Search opens a new tab &mdash; paste anything you find back here.</p>
+        </div>
+      </div>
     </section>
 
     <!-- ================= AI ================= -->
@@ -208,15 +291,15 @@
       <div class="chat-shell">
         <div class="chat-head">
           <div class="chat-id">
-            <div class="chat-avatar">&#129302;</div>
+            <div class="chat-avatar">N</div>
             <div class="chat-meta">
               <div class="chat-name">NEON <span>AI</span></div>
               <div class="chat-status" id="aiStatus">online &middot; built into this site &middot; no account needed</div>
             </div>
           </div>
           <div class="chat-head-actions">
-            <button class="btn small" id="aiCopy" title="Copy the whole conversation">&#128203; Copy</button>
-            <button class="btn small" id="aiClear" title="Start over">&#128465; Clear</button>
+            <button class="btn small" id="aiCopy" title="Copy the whole conversation">Copy</button>
+            <button class="btn small" id="aiClear" title="Start over">Clear</button>
           </div>
         </div>
 
@@ -232,12 +315,12 @@
 
         <div class="chat-input">
           <textarea id="aiInput" rows="1" placeholder="Ask me anything&hellip;  (Enter to send &middot; Shift+Enter for a new line)"></textarea>
-          <button class="btn btn-primary" id="aiSend">&#10148; Send</button>
+          <button class="btn btn-primary" id="aiSend">Send</button>
         </div>
 
         <div class="chat-note hint">
-          Answers are generated live by a free public AI model straight from your browser &mdash; no login, no API key,
-          nothing stored on a server. Your chat history is only saved in this browser.
+          Answers come from a free public AI model straight from your browser &mdash; no login, no API key,
+          nothing stored on a server. Your conversation is saved in this browser only.
           <span class="chat-external">
             Want a bigger model? <a href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT &#8599;</a> &middot;
             <a href="https://claude.ai" target="_blank" rel="noopener">Claude &#8599;</a> &middot;
@@ -251,22 +334,22 @@
     <section class="panel" id="panel-settings">
       <div class="settings-grid">
         <div class="set-card">
-          <h3>&#128266; Sound</h3>
+          <h3>Sound</h3>
           <label class="set-label">Volume: <span id="volOut">70</span>%</label>
           <input type="range" id="setVolume" min="0" max="100" value="70">
-          <button class="btn small" id="setBeep">&#128266; Test sound</button>
-          <p class="hint">Buttons and menu clicks make a soft blip at this volume. Set to 0 for silent.</p>
+          <button class="btn small" id="setBeep">Test sound</button>
+          <p class="hint">Menu clicks make a soft blip at this volume. Set to 0 for silent.</p>
         </div>
 
         <div class="set-card">
-          <h3>&#128161; Light</h3>
+          <h3>Light</h3>
           <label class="set-label">Screen brightness: <span id="briOut">100</span>%</label>
           <input type="range" id="setBrightness" min="40" max="100" value="100">
-          <p class="hint">Dims the whole screen — handy in a dark room or when you need the glow low.</p>
+          <p class="hint">Dims the whole screen &mdash; handy in a dark room.</p>
         </div>
 
         <div class="set-card">
-          <h3>&#127912; Wallpaper</h3>
+          <h3>Wallpaper</h3>
           <div class="wall-grid" id="wallGrid">
             <button class="wall-swatch wall-neon active" data-wall="neon" title="Aurora (default)"></button>
             <button class="wall-swatch wall-black" data-wall="black" title="Black"></button>
@@ -278,14 +361,14 @@
             <button class="wall-swatch wall-galaxy" data-wall="galaxy" title="Galaxy"></button>
             <button class="wall-swatch wall-vapor" data-wall="vapor" title="Vaporwave"></button>
           </div>
-          <label class="btn small wall-upload">&#128247; Upload your own
+          <label class="btn small wall-upload">Upload your own
             <input type="file" id="setWallFile" accept="image/*" hidden>
           </label>
-          <p class="hint">Pick a background or upload an image (it's saved in your browser only).</p>
+          <p class="hint">Pick a background or upload an image &mdash; saved in your browser only.</p>
         </div>
 
         <div class="set-card">
-          <h3>&#10024; Extras</h3>
+          <h3>Extras</h3>
           <label class="switch-row">
             <input type="checkbox" id="setCursor" checked>
             <span class="switch"></span>
@@ -296,14 +379,14 @@
             <span class="switch"></span>
             <span class="switch-text">Cool stuff panel (right side)</span>
           </label>
-          <p class="hint">Two little extras you can turn on or off &mdash; both are remembered.</p>
+          <p class="hint">Both are remembered.</p>
         </div>
       </div>
     </section>
 
     <!-- ================= LINKS ================= -->
     <section class="panel" id="panel-links">
-      <h2 class="section-title">&#128279; This site's links</h2>
+      <h2 class="section-title">This site's links</h2>
       <div class="link-row">
         <span class="link-tag">CURRENT</span>
         <span class="link-url" id="currentLink">&hellip;</span>
@@ -315,32 +398,32 @@
 
       <h3 class="section-sub">Open in a new tab</h3>
       <div class="quick-row" id="extLinks">
-        <a class="quick-chip" href="https://discord.com/app" target="_blank" rel="noopener">&#128172; Discord</a>
-        <a class="quick-chip" href="https://www.twitch.tv" target="_blank" rel="noopener">&#127918; Twitch</a>
-        <a class="quick-chip" href="https://www.reddit.com" target="_blank" rel="noopener">&#128172; Reddit</a>
-        <a class="quick-chip" href="https://chatgpt.com" target="_blank" rel="noopener">&#129302; ChatGPT</a>
-        <a class="quick-chip" href="https://www.youtube.com" target="_blank" rel="noopener">&#9654; YouTube</a>
-        <a class="quick-chip" href="https://open.spotify.com" target="_blank" rel="noopener">&#127925; Spotify</a>
+        <a class="quick-chip" href="https://discord.com/app" target="_blank" rel="noopener">Discord</a>
+        <a class="quick-chip" href="https://www.twitch.tv" target="_blank" rel="noopener">Twitch</a>
+        <a class="quick-chip" href="https://www.reddit.com" target="_blank" rel="noopener">Reddit</a>
+        <a class="quick-chip" href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT</a>
+        <a class="quick-chip" href="https://www.youtube.com" target="_blank" rel="noopener">YouTube</a>
+        <a class="quick-chip" href="https://open.spotify.com" target="_blank" rel="noopener">Spotify</a>
       </div>
 
       <div class="note">
-        <b>Link got blocked?</b> Run <code>publish.ps1</code> in the site folder — it spins up a brand-new address
+        <b>Link got blocked?</b> Run <code>publish.ps1</code> in the site folder &mdash; it spins up a brand-new address
         automatically, and if you set up <code>email.json</code> it emails you the new link too. Every old link keeps
-        working forever, so you can keep a couple in your bookmarks. The Links tab always shows the live list.
+        working forever, so keep a couple in your bookmarks. The Links tab always shows the live list.
       </div>
     </section>
 
   </main>
 
   <footer>
-    NEON ARCADE &mdash; built for fun &#9889; games run 100% in your browser, nothing is installed
+    NEON ARCADE &mdash; everything runs in your browser, nothing is installed
   </footer>
 
 </div>
 
 <button class="ai-fab" id="aiFab" title="Ask the AI anything">
-  <span class="ai-fab-emoji">&#129302;</span>
-  <span class="ai-fab-label">Ask AI</span>
+  <span class="ai-fab-emoji">AI</span>
+  <span class="ai-fab-label">Ask</span>
   <span class="ai-fab-ping"></span>
 </button>
 
@@ -367,9 +450,9 @@
     <div class="widget">
       <div class="w-label">QUICK FUN</div>
       <div class="w-btns">
-        <button class="btn small" id="wDice">&#127922; Roll</button>
-        <button class="btn small" id="wCoin">&#129689; Flip</button>
-        <button class="btn small" id="wFact">&#128161; Fact</button>
+        <button class="btn small" id="wDice">Roll</button>
+        <button class="btn small" id="wCoin">Flip</button>
+        <button class="btn small" id="wFact">Fact</button>
       </div>
       <div class="w-out" id="wOut">Tap a button.</div>
     </div>
@@ -377,18 +460,18 @@
     <div class="widget">
       <div class="w-label">JUMP</div>
       <div class="w-btns">
-        <a class="btn small" href="https://discord.com/app" target="_blank" rel="noopener">&#128172; Discord</a>
-        <button class="btn small" data-goto="games">&#127918; Games</button>
-        <button class="btn small" data-goto="ai">&#129302; AI</button>
+        <a class="btn small" href="https://discord.com/app" target="_blank" rel="noopener">Discord</a>
+        <button class="btn small" data-goto="doom">DOOM</button>
+        <button class="btn small" data-goto="ai">AI</button>
       </div>
     </div>
   </div>
 </div>
 
 <div class="cursor-ball" id="cursorBall" aria-hidden="true"></div>
+<div class="toast" id="toast" hidden></div>
 
-<script src="games.js"></script>
-<script src="games2.js"></script>
+<script src="js-dos.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

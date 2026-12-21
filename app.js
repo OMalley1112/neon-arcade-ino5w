@@ -12,6 +12,21 @@
 
   const $ = id => document.getElementById(id);
 
+  // ---- toast: non-blocking replacement for alert() ----
+  let toastTimer = null;
+  function toast(msg, ms) {
+    const el = $("toast");
+    if (!el) return;
+    el.textContent = String(msg || "");
+    el.hidden = false;
+    requestAnimationFrame(() => el.classList.add("show"));
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.classList.remove("show");
+      setTimeout(() => { el.hidden = true; }, 260);
+    }, ms || 3600);
+  }
+
   // ============================================================
   // 1. SETTINGS — sound / light / wallpaper (saved locally)
   // ============================================================
@@ -225,7 +240,7 @@
           saveSettings();
           applySettings();
         } catch (err) {
-          alert("That image is too big to save — try a smaller one.");
+          toast("That image is too big to save — try a smaller one.");
         }
       };
       img.src = reader.result;
@@ -368,6 +383,9 @@
   const tabBtns = [...document.querySelectorAll(".tab-btn")];
 
   function showTab(name) {
+    const target = document.getElementById("panel-" + name);
+    if (!target) return;                       // never blank the page on a stale link
+
     const prev = document.querySelector(".tab-btn.active");
     const prevName = prev ? prev.dataset.tab : null;
 
@@ -379,6 +397,8 @@
     onEnterTab(name);
 
     if (name === "links") renderLinks();
+    try { beep(620, 0.04); } catch (e) {}
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   tabBtns.forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
@@ -401,6 +421,7 @@
       }
     }
     if (name === "tiktok") pauseFeed();
+    if (name === "doom") { doomPause(); if (doomBooted) doomSetState("paused", false); }
   }
 
   function onEnterTab(name) {
@@ -411,57 +432,102 @@
       $("spFrame").src = spSrc;
     }
     if (name === "tiktok") resumeFeed();
+    if (name === "doom") doomEnsure();
   }
 
   // ============================================================
-  // 4. GAMES — dual registry (games.js + games2.js)
+  // 4. DOOM — js-dos v6, self-hosted, boots in its own panel
   // ============================================================
-  const scoreEl = $("gameScore");
-  const howtoEl = $("gameHowto");
-  const startBtn = $("gameStart");
-  const resetBtn = $("gameReset");
-  const chips = [...document.querySelectorAll(".game-chip")];
+  const doomState = $("doomState");
+  let doomCi = null, doomBooted = false, doomStarting = false, doomWanted = false;
 
-  const ui = {
-    score: n => { scoreEl.textContent = n; },
-    howto: s => { howtoEl.textContent = s; }
-  };
-
-  let currentGame = "snake";
-
-  function getGame(name) {
-    if (window.Games && window.Games[name] && window.Games[name].mount) return { reg: window.Games, key: name };
-    if (window.Games2 && window.Games2[name] && window.Games2[name].mount) return { reg: window.Games2, key: name };
-    return null;
+  function doomSetState(txt, on) {
+    if (!doomState) return;
+    doomState.textContent = txt;
+    const box = doomState.parentElement;
+    if (box) box.classList.toggle("on", !!on);
   }
 
-  function mountGame(name) {
-    // always tear down BOTH registries first — never two loops on one canvas
-    try { if (window.Games && Games.unmount) Games.unmount(); } catch (e) {}
-    try { if (window.Games2 && Games2.unmount) Games2.unmount(); } catch (e) {}
-
-    const found = getGame(name);
-    if (!found) { ui.howto("That game is still loading — try again in a second."); return; }
-    found.reg.mount(found.key, ui);
+  async function doomBoot() {
+    if (doomStarting || doomBooted) return;
+    doomStarting = true;
+    doomWanted = true;
+    doomSetState("loading…", false);
+    try {
+      const canvas = $("doomCanvas");
+      if (!canvas || typeof window.Dos !== "function") throw new Error("engine missing");
+      const inst = await window.Dos(canvas, { url: "doom.zip" });
+      await inst.fs.extract("doom.zip", "/");
+      const ci = await inst.main(["-c", "doom.exe -nosound"]);
+      doomCi = ci;
+      doomBooted = true;
+      doomSetState("running", true);
+      try { canvas.focus(); } catch (e) {}
+    } catch (e) {
+      doomBooted = false;
+      doomCi = null;
+      doomSetState("failed", false);
+      toast("DOOM couldn't start (" + (e && e.message ? e.message : "network") +
+            "). Check your connection and hit RESTART.");
+    } finally {
+      doomStarting = false;
+    }
   }
 
-  function pickGame(name) {
-    currentGame = name;
-    chips.forEach(c => c.classList.toggle("active", c.dataset.game === name));
-    mountGame(name);
+  function doomPause() {
+    try { if (doomCi && doomCi.em && typeof doomCi.em.pause === "function") doomCi.em.pause(); } catch (e) {}
+  }
+  function doomResume() {
+    try { if (doomCi && doomCi.em && typeof doomCi.em.resume === "function") doomCi.em.resume(); } catch (e) {}
   }
 
-  chips.forEach(c => c.addEventListener("click", () => pickGame(c.dataset.game)));
-  startBtn.addEventListener("click", () => {
-    const g = getGame(currentGame);
-    if (g) g.reg[g.key].start();
+  function doomEnsure() {
+    if (doomBooted) { doomResume(); doomSetState("running", true); return; }
+    doomBoot();
+  }
+
+  function doomStop() {
+    doomWanted = false;
+    try { if (doomCi && doomCi.em && typeof doomCi.em.terminate === "function") doomCi.em.terminate(); } catch (e) {}
+    doomCi = null;
+    doomBooted = false;
+    const stage = $("doomStage");
+    if (stage) {
+      const old = stage.querySelector("canvas");
+      if (old) {
+        const fresh = document.createElement("canvas");
+        fresh.id = "doomCanvas";
+        fresh.width = 640; fresh.height = 400;
+        old.replaceWith(fresh);
+      }
+    }
+    doomSetState("idle", false);
+  }
+
+  const doomStartBtn = $("doomStart");
+  if (doomStartBtn) doomStartBtn.addEventListener("click", () => {
+    if (!doomBooted) { doomBoot(); return; }
+    doomResume();
+    doomSetState("running", true);
+    const sc = document.querySelector(".doom-screen");
+    if (sc) sc.scrollIntoView({ behavior: "smooth", block: "center" });
+    toast("Click the screen, then use WASD + CTRL.");
   });
-  resetBtn.addEventListener("click", () => {
-    const g = getGame(currentGame);
-    if (g) g.reg[g.key].reset();
+
+  const doomRestartBtn = $("doomRestart");
+  if (doomRestartBtn) doomRestartBtn.addEventListener("click", () => {
+    doomStop();
+    setTimeout(doomBoot, 120);
   });
 
-  pickGame("snake");
+  const doomFullBtn = $("doomFull");
+  if (doomFullBtn) doomFullBtn.addEventListener("click", () => {
+    const sc = document.querySelector(".doom-screen");
+    if (!sc) return;
+    if (document.fullscreenElement) { document.exitFullscreen(); return; }
+    if (sc.requestFullscreen) sc.requestFullscreen().catch(() => toast("Fullscreen was blocked by the browser."));
+    else toast("This browser doesn't allow fullscreen here.");
+  });
 
   // ============================================================
   // 5. YOUTUBE — in-site search + big player
@@ -498,13 +564,24 @@
       url: q => "https://invidious.f5.si/api/v1/search?q=" + encodeURIComponent(q),
       map: d => (Array.isArray(d) ? d : [])
         .filter(v => v.type === "video" && v.videoId)
-        .map(v => ({ id: v.videoId, title: v.title, author: v.author || "" }))
+        .map(v => ({
+          id: v.videoId,
+          title: v.title,
+          author: v.author || "",
+          views: typeof v.viewCount === "number" && v.viewCount > 0
+            ? v.viewCount.toLocaleString() + " views" : ""
+        }))
     },
     {
       url: q => "https://pipedapi.ducks.party/search?q=" + encodeURIComponent(q) + "&filter=videos",
       map: d => (d && d.items ? d.items : [])
         .filter(v => v.url && v.url.indexOf("v=") > -1)
-        .map(v => ({ id: v.url.split("v=")[1].split("&")[0], title: v.title, author: v.uploaderName || "" }))
+        .map(v => ({
+          id: v.url.split("v=")[1].split("&")[0],
+          title: v.title,
+          author: v.uploaderName || "",
+          views: typeof v.views === "number" && v.views > 0 ? v.views.toLocaleString() + " views" : ""
+        }))
     }
   ];
 
@@ -520,17 +597,31 @@
     return null;
   }
 
+  function initials(name) {
+    const parts = String(name || "?").trim().split(/\s+/).slice(0, 2);
+    return parts.map(p => p.charAt(0).toUpperCase()).join("") || "?";
+  }
+
   function ytRender(results) {
     ytResults.innerHTML = results.map(v =>
-      `<div class="yt-card" data-id="${v.id}" data-title="${v.title.replace(/"/g, "&quot;")}">
-         <img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" loading="lazy">
-         <div class="yt-meta">
-           <div class="yt-t">${v.title.replace(/</g, "&lt;")}</div>
-           <div class="yt-a">${(v.author || "").replace(/</g, "&lt;")}</div>
-         </div>
-       </div>`).join("");
-    ytResults.querySelectorAll(".yt-card").forEach(c =>
-      c.addEventListener("click", () => ytPlay(c.dataset.id, c.dataset.title, true)));
+      `<button class="yt-row" data-id="${v.id}" data-title="${v.title.replace(/"/g, "&quot;")}">
+         <span class="yt-row-thumb">
+           <img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" loading="lazy">
+         </span>
+         <span class="yt-row-meta">
+           <span class="yt-row-t">${v.title.replace(/</g, "&lt;")}</span>
+           <span class="yt-row-ch">
+             <span class="yt-row-av">${initials(v.author).replace(/</g, "&lt;")}</span>
+             <span>${(v.author || "Unknown channel").replace(/</g, "&lt;")}</span>
+           </span>
+           ${v.views ? `<span class="yt-row-sub">${String(v.views).replace(/</g, "&lt;")}</span>` : ""}
+         </span>
+       </button>`).join("");
+    ytResults.querySelectorAll(".yt-row").forEach(c =>
+      c.addEventListener("click", () => {
+        ytPlay(c.dataset.id, c.dataset.title, true);
+        beep(700, 0.05);
+      }));
   }
 
   async function ytGo() {
@@ -751,25 +842,49 @@
       }, { root: ttFeed, rootMargin: "500px" })
     : null;
 
+  const TT_ICONS = {
+    like: '<svg viewBox="0 0 24 24"><path d="M12 20.4S4.4 15.6 4.4 10.3A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 7.6 3.7c0 5.3-7.6 10.1-7.6 10.1z" fill="currentColor"/></svg>',
+    open: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg>',
+    del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15"/><path d="M9.5 7V4.8h5V7"/><path d="M6.7 7 7.7 19.2h8.6L17.3 7"/></svg>'
+  };
+
+  let likes = {};
+  try { likes = JSON.parse(localStorage.getItem("na_likes") || "{}") || {}; } catch (e) { likes = {}; }
+  function saveLikes() { try { localStorage.setItem("na_likes", JSON.stringify(likes)); } catch (e) {} }
+
   function feedCard(item) {
     const el = document.createElement("div");
     el.className = "feed-card";
+    const liked = !!likes[item.id];
     el.innerHTML =
       `<div class="feed-embed"><iframe data-src="https://www.tiktok.com/embed/v2/${item.id}" ` +
       `title="TikTok video" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe></div>` +
+      `<div class="feed-badge">@${String(item.user || "tiktok").replace(/[<>&]/g, "")}</div>` +
       `<div class="feed-rail">
-         <button class="rail-btn" data-act="open" title="Open in new tab">&#8599;<span>OPEN</span></button>
-         <button class="rail-btn" data-act="copy" title="Copy link">&#128279;<span>COPY</span></button>
-         <button class="rail-btn" data-act="remove" title="Remove from feed">&#128465;<span>REMOVE</span></button>
-       </div>` +
-      `<div class="feed-caption">@${item.user}</div>`;
+         <button class="rail-btn${liked ? " on" : ""}" data-act="like" title="Like"><i>${TT_ICONS.like}</i><span>${liked ? "Liked" : "Like"}</span></button>
+         <button class="rail-btn" data-act="open" title="Open on TikTok"><i>${TT_ICONS.open}</i><span>Open</span></button>
+         <button class="rail-btn" data-act="copy" title="Copy link"><i>${TT_ICONS.copy}</i><span>Copy</span></button>
+         <button class="rail-btn" data-act="remove" title="Remove from feed"><i>${TT_ICONS.del}</i><span>Remove</span></button>
+       </div>`;
 
+    el.querySelector('[data-act="like"]').addEventListener("click", e => {
+      const b = e.currentTarget;
+      likes[item.id] = !likes[item.id];
+      if (!likes[item.id]) delete likes[item.id];
+      saveLikes();
+      const on = !!likes[item.id];
+      b.classList.toggle("on", on);
+      b.querySelector("span").textContent = on ? "Liked" : "Like";
+      beep(on ? 880 : 520, 0.06);
+    });
     el.querySelector('[data-act="open"]').addEventListener("click", () => window.open(item.url, "_blank", "noopener"));
     el.querySelector('[data-act="copy"]').addEventListener("click", e => copyText(item.url, e.currentTarget));
     el.querySelector('[data-act="remove"]').addEventListener("click", () => {
       feedItems = feedItems.filter(x => x.id !== item.id);
       saveFeed();
       el.remove();
+      toast("Removed. It's out of your feed for good.");
     });
 
     if (feedObserver) feedObserver.observe(el);
@@ -803,13 +918,13 @@
     if (!parsed) {
       if (/vm\.tiktok\.com|vt\.tiktok\.com/.test(raw)) {
         window.open(raw, "_blank", "noopener");
-        alert("Short link opened in a new tab — copy the full link from the address bar, paste it here, and Add again.");
+        toast("Short link opened in a new tab — copy the full link from the address bar, paste it here, and Add again.");
       } else {
-        alert("That doesn't look like a TikTok video link.");
+        toast("That doesn't look like a TikTok video link.");
       }
       return;
     }
-    if (feedItems.some(x => x.id === parsed.id)) { alert("Already in your feed!"); return; }
+    if (feedItems.some(x => x.id === parsed.id)) { toast("Already in your feed!"); return; }
     feedItems.push(parsed);
     saveFeed();
     ttFeed.appendChild(feedCard(parsed));
@@ -824,6 +939,37 @@
     window.open("https://www.tiktok.com/search?q=" + encodeURIComponent(q), "_blank", "noopener");
   });
   $("ttSearchQ").addEventListener("keydown", e => { if (e.key === "Enter") $("ttSearchBtn").click(); });
+
+  // --- app chrome: sheet + search row + nav ---
+  function ttSheet(show) {
+    const s = $("ttSheet");
+    if (!s) return;
+    s.hidden = !show;
+    s.classList.toggle("open", !!show);
+  }
+  function ttSearchRow(show) {
+    const r = $("ttSearchRow");
+    if (!r) return;
+    r.hidden = !show;
+    if (show) setTimeout(() => { try { $("ttSearchQ").focus(); } catch (e) {} }, 30);
+  }
+  ["ttAddOpen", "ttNavPlus"].forEach(id => {
+    const b = $(id);
+    if (b) b.addEventListener("click", () => { ttSearchRow(false); ttSheet(true); });
+  });
+  if ($("ttSheetClose")) $("ttSheetClose").addEventListener("click", () => ttSheet(false));
+  if ($("ttSearchOpen")) $("ttSearchOpen").addEventListener("click", () => { ttSheet(false); ttSearchRow($("ttSearchRow").hidden); });
+  if ($("ttSearchClose")) $("ttSearchClose").addEventListener("click", () => ttSearchRow(false));
+  if ($("ttDiscover")) $("ttDiscover").addEventListener("click", () => { ttSheet(false); ttSearchRow(true); });
+  document.querySelectorAll(".tt-tab").forEach(t => t.addEventListener("click", () => {
+    document.querySelectorAll(".tt-tab").forEach(x => x.classList.remove("active"));
+    t.classList.add("active");
+  }));
+  document.querySelectorAll(".tt-navbtn").forEach(n => n.addEventListener("click", () => {
+    if (n.id === "ttDiscover") return;
+    document.querySelectorAll(".tt-navbtn").forEach(x => x.classList.remove("active"));
+    n.classList.add("active");
+  }));
 
   // --- profile import: read any TikTok page through r.jina.ai (CORS-reflecting) ---
   const JINA = "https://r.jina.ai/";
@@ -872,7 +1018,7 @@
   let ttImporting = false;
   async function ttImportProfile(raw) {
     const url = ttProfileUrl(raw);
-    if (!url) { alert("Paste a TikTok profile link, like tiktok.com/@someone"); return; }
+    if (!url) { toast("Paste a TikTok profile link, like tiktok.com/@someone"); return; }
     if (ttImporting) return;
     ttImporting = true;
     const btn = $("ttProfileBtn");
@@ -897,16 +1043,16 @@
       }
 
       if (!found.length) {
-        alert("Couldn't read that page — TikTok may be asking for a login. " +
+        toast("Couldn't read that page — TikTok may be asking for a login. " +
               "Open it, copy a video link instead, and paste that into Add.");
       } else {
         const added = ttAddItems(found, true);
-        alert(added
+        toast(added
           ? "Imported " + added + " new video" + (added === 1 ? "" : "s") + " from @" + handle + " — they're saved in your feed forever."
           : "All " + found.length + " videos from @" + handle + " are already in your feed.");
       }
     } catch (e) {
-      alert("The import failed (" + (e && e.message ? e.message : "network") + "). Try again in a moment.");
+      toast("The import failed (" + (e && e.message ? e.message : "network") + "). Try again in a moment.");
     } finally {
       ttImporting = false;
       btn.disabled = false;
@@ -927,7 +1073,7 @@
       if (!added) {
         const card = ttFeed.querySelector(".feed-card");
         if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
-        alert("That video is already in your feed.");
+        toast("That video is already in your feed.");
       }
     } else if (b.dataset.ttProfile) {
       ttImportProfile(b.dataset.ttProfile);

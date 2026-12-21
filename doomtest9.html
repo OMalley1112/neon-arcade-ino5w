@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>doom probe</title>
+<style>body{background:#111;color:#0f0;font-family:monospace}#dos{width:640px;height:400px;background:#000}</style>
+<script>
+window.__errs = [];
+window.addEventListener("error", e => window.__errs.push("err:" + e.message));
+window.addEventListener("unhandledrejection", e => window.__errs.push("rej:" + (e.reason && (e.reason.message || e.reason))));
+</script>
+<script src="js-dos.js"></script>
+</head><body>
+<h3 id="hd">doom probe</h3>
+<canvas id="dos" width="640" height="400"></canvas>
+<script>
+window.res = "pending";
+var qs = new URLSearchParams(location.search);
+var cmd = qs.get("cmd") || "doom.exe -nosound";
+document.getElementById("hd").textContent = "cmd: " + cmd;
+try {
+  var p = Dos(document.getElementById("dos"), { url: qs.get("zip") || "doom.zip" });
+  p.then(function (m) {
+    window.__m = m;
+    return m.fs.extract(qs.get("zip") || "doom.zip", "/");
+  }).then(function () {
+    window.res = "extracted - booting";
+    return window.__m.main(["-c", cmd]);
+  }).then(function (ci) {
+    window.__ci = ci;
+    window.__lines = [];
+    try { ci.listenStdout(function (l) { window.__lines.push(String(l)); }); } catch (e) {}
+    window.res = "RUNNING";
+  }).catch(function (e) { window.__errs.push("chain:" + (e && e.message)); window.res = "FAILED:" + (e && e.message); });
+} catch (e) { window.__errs.push("throw:" + e.message); window.res = "throw:" + e.message; }
+</script>
+</body></html>
