@@ -645,6 +645,7 @@ input[type="range"]::-moz-range-thumb {
 .wall-swatch.active { border-color: var(--lime); box-shadow: 0 0 14px rgba(125, 255, 106, 0.6); }
 .wall-neon   { background: linear-gradient(135deg, #05060f, #3d1073 45%, #0a4d68 80%, #05060f); }
 .wall-black  { background: #000; }
+body.wall-black   { background: #000; }
 .wall-purple { background: radial-gradient(circle at 50% 0%, #3d1073, #14042e 70%); }
 .wall-ocean  { background: radial-gradient(circle at 50% 0%, #0a4d68, #031018 70%); }
 .wall-matrix { background: radial-gradient(circle at 50% 0%, #03301a, #010804 70%); }
@@ -865,6 +866,68 @@ input[type="range"]::-moz-range-thumb {
   border-color: transparent;
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(0, 240, 255, 0.3);
+}
+
+/* ---- "Open in a new tab" link wall: staggered entrance + idle shimmer ---- */
+#extTitle {
+  opacity: 0;
+  animation: linkRise 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15) 0.05s forwards;
+}
+#extLinks { overflow: hidden; }
+#extLinks .quick-chip {
+  position: relative;
+  opacity: 0;
+  background:
+    linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.09) 48%, transparent 62%) no-repeat -160% 0 / 55% 100%,
+    rgba(15, 18, 38, 0.78);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03), 0 2px 10px rgba(0, 0, 0, 0.35);
+  animation: linkRise 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both,
+             chipSweep 4.5s ease-in-out infinite;
+}
+/* stagger every chip in + stagger its light sweep */
+#extLinks .quick-chip:nth-child(1) { animation-delay: 0.10s, 1.0s; }
+#extLinks .quick-chip:nth-child(2) { animation-delay: 0.17s, 1.4s; }
+#extLinks .quick-chip:nth-child(3) { animation-delay: 0.24s, 1.8s; }
+#extLinks .quick-chip:nth-child(4) { animation-delay: 0.31s, 2.2s; }
+#extLinks .quick-chip:nth-child(5) { animation-delay: 0.38s, 2.6s; }
+#extLinks .quick-chip:nth-child(6) { animation-delay: 0.45s, 3.0s; }
+@keyframes linkRise {
+  from { opacity: 0; transform: translateY(14px) scale(0.9); }
+  60%  { opacity: 1; transform: translateY(-3px) scale(1.03); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes chipSweep {
+  0%, 62% { background-position: -160% 0, 0 0; }
+  100%    { background-position: 260% 0, 0 0; }
+}
+/* per-brand glow on hover */
+#extLinks .quick-chip[data-brand="discord"] { --brand: #5865f2; }
+#extLinks .quick-chip[data-brand="twitch"]  { --brand: #9146ff; }
+#extLinks .quick-chip[data-brand="reddit"]   { --brand: #ff4500; }
+#extLinks .quick-chip[data-brand="chatgpt"]  { --brand: #10a37f; }
+#extLinks .quick-chip[data-brand="youtube"]  { --brand: #ff0033; }
+#extLinks .quick-chip[data-brand="spotify"]  { --brand: #1db954; }
+#extLinks .quick-chip:hover,
+#extLinks .quick-chip:focus-visible {
+  animation-play-state: paused;
+  color: #fff;
+  background: linear-gradient(120deg, var(--brand, var(--cyan)), rgba(255, 255, 255, 0.16)) , rgba(15, 18, 38, 0.9);
+  border-color: color-mix(in srgb, var(--brand, var(--cyan)) 70%, #fff);
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--brand, var(--cyan)) 45%, transparent),
+              0 0 0 1px color-mix(in srgb, var(--brand, var(--cyan)) 60%, transparent);
+}
+#extLinks .quick-chip:active { transform: translateY(-1px) scale(0.97); }
+#extLinks .quick-chip::after {
+  content: "\2197";
+  font-size: 10px;
+  margin-left: 6px;
+  opacity: 0.55;
+  transition: 0.16s;
+}
+#extLinks .quick-chip:hover::after { opacity: 1; transform: translate(2px, -2px); }
+@media (prefers-reduced-motion: reduce) {
+  #extTitle, #extLinks .quick-chip { animation: none; opacity: 1; }
 }
 
 .feed-controls-sub { margin-top: 2px; opacity: 0.97; }
@@ -1822,7 +1885,9 @@ body.os-mode .upd {
 .os-layer:not([hidden]) { display: block; }
 body.os-mode .os-layer[hidden] { display: none; }
 
-/* ---- wallpaper: deep blue night with a warm horizon glow ---- */
+/* ---- wallpaper: black starfield (default, matches the reference) ---- */
+body.wall-black .os-sky { background: transparent; }
+body.wall-black .os-sky::after { opacity: 0; }
 .os-sky {
   position: absolute;
   inset: 0;

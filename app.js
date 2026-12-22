@@ -7,8 +7,8 @@
   "use strict";
 
   // ---------- mirror links (publish.ps1 rotates these) ----------
-  const CURRENT_LINK = "https://OMalley1112.github.io/neon-hub-i95fr/";
-  const MIRRORS = ["https://OMalley1112.github.io/neon-hub-iup7n/", "https://OMalley1112.github.io/neon-hub-u0bzk/", "https://OMalley1112.github.io/neon-hub-q7m3d/", "https://OMalley1112.github.io/neon-arcade-yczbv/", "https://OMalley1112.github.io/neon-arcade-uzh9k/", "https://OMalley1112.github.io/neon-arcade-ino5w/"];
+  const CURRENT_LINK = "https://OMalley1112.github.io/neon-hub-10l4a/";
+  const MIRRORS = ["https://OMalley1112.github.io/neon-hub-i95fr/", "https://OMalley1112.github.io/neon-hub-iup7n/", "https://OMalley1112.github.io/neon-hub-u0bzk/", "https://OMalley1112.github.io/neon-hub-q7m3d/", "https://OMalley1112.github.io/neon-arcade-yczbv/", "https://OMalley1112.github.io/neon-arcade-uzh9k/", "https://OMalley1112.github.io/neon-arcade-ino5w/"];
 
   const $ = id => document.getElementById(id);
 
@@ -30,12 +30,20 @@
   // ============================================================
   // 1. SETTINGS — sound / light / wallpaper (saved locally)
   // ============================================================
-  const DEFAULTS = { vol: 70, bri: 100, wall: "neon", custom: "", cursor: 1, stuff: 1 };
+  const DEFAULTS = { vol: 70, bri: 100, wall: "black", custom: "", cursor: 1, stuff: 1, cloak: 1, ver: 2 };
   let settings = Object.assign({}, DEFAULTS);
 
   try {
     const saved = JSON.parse(localStorage.getItem("na_settings") || "null");
-    if (saved && typeof saved === "object") settings = Object.assign(settings, saved);
+    if (saved && typeof saved === "object") {
+      // v2: the site now defaults to the black starfield — migrate old installs
+      // once, but only if the user never picked a wallpaper themselves.
+      const migrating = (saved.ver || 1) < 2;
+      settings = Object.assign(settings, saved);
+      if (migrating && settings.wall !== "custom") settings.wall = "black";
+      settings.ver = 2;
+      if (migrating) saveSettings();
+    }
   } catch (e) {}
 
   function saveSettings() {
@@ -65,12 +73,19 @@
     document.body.classList.toggle("no-stuff", !settings.stuff);
     if ($("setCursor")) $("setCursor").checked = !!settings.cursor;
     if ($("setStuff")) $("setStuff").checked = !!settings.stuff;
+    if ($("setCloak")) $("setCloak").checked = settings.cloak !== 0;
   }
 
   // --- extras toggles ---
   if ($("setCursor")) $("setCursor").addEventListener("change", e => {
     settings.cursor = e.target.checked ? 1 : 0;
     saveSettings(); applySettings();
+  });
+  if ($("setCloak")) $("setCloak").addEventListener("change", e => {
+    settings.cloak = e.target.checked ? 1 : 0;
+    saveSettings(); applySettings();
+    toast(settings.cloak ? "Stealth tab ON — tab fakes its name when you switch away."
+                         : "Stealth tab OFF.");
   });
   if ($("setStuff")) $("setStuff").addEventListener("change", e => {
     settings.stuff = e.target.checked ? 1 : 0;
@@ -309,6 +324,8 @@
     bctx.clearRect(0, 0, W, H);
 
     // --- slow drifting nebula blobs (additive glow) ---
+    // Black wallpaper = the video's pure-black starfield: keep only a faint glow.
+    const dim = document.body.classList.contains("wall-black") ? 0.22 : 1;
     bctx.globalCompositeOperation = "lighter";
     for (const b of blobs) {
       b.x += b.vx; b.y += b.vy;
@@ -317,8 +334,8 @@
       const pulse = 0.85 + 0.15 * Math.sin(t / 2600 + b.ph);
       const px = b.x + (mx - 0.5) * 60, py = b.y + (my - 0.5) * 60;
       const g = bctx.createRadialGradient(px, py, 0, px, py, b.r * pulse);
-      g.addColorStop(0, `hsla(${b.hue}, 100%, 62%, ${b.a})`);
-      g.addColorStop(0.5, `hsla(${b.hue}, 100%, 55%, ${b.a * 0.45})`);
+      g.addColorStop(0, `hsla(${b.hue}, 100%, 62%, ${b.a * dim})`);
+      g.addColorStop(0.5, `hsla(${b.hue}, 100%, 55%, ${b.a * 0.45 * dim})`);
       g.addColorStop(1, "hsla(0, 0%, 0%, 0)");
       bctx.fillStyle = g;
       bctx.beginPath();
@@ -332,7 +349,7 @@
       if (s.x < -4) { s.x = W + 4; s.y = Math.random() * H; }
       const px = s.x + (mx - 0.5) * 44 * s.z;
       const py = s.y + (my - 0.5) * 30 * s.z;
-      const tw = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(t / (420 / s.tw) + s.ph));
+      const tw = (0.35 + 0.45 * (0.5 + 0.5 * Math.sin(t / (420 / s.tw) + s.ph))) * (dim < 1 ? 1.25 : 1);
       bctx.fillStyle = `hsla(${s.hue}, 100%, ${72 + s.z * 18}%, ${tw})`;
       bctx.beginPath();
       bctx.arc(px, py, s.r * (0.7 + s.z * 0.6), 0, Math.PI * 2);
@@ -440,6 +457,26 @@
   // ============================================================
   const doomState = $("doomState");
   const PAGE_TITLE = document.title;
+  const CLOAK_TITLE = "Google Docs — Untitled document";
+
+  // Stealth tab: fake the tab name/favicon while the page is in the background.
+  (function cloakSetup() {
+    const realIcon = document.querySelector('link[rel="icon"]');
+    const realHref = realIcon ? realIcon.getAttribute("href") : "";
+    const fakeIcon = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%234285f4'/><text y='.82em' font-size='72' x='16' fill='white' font-family='arial'>D</text></svg>";
+    function setCloaked(on) {
+      try {
+        document.title = on ? CLOAK_TITLE : PAGE_TITLE;
+        if (realIcon) realIcon.setAttribute("href", on ? fakeIcon : realHref);
+      } catch (e) {}
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (settings.cloak === 0) return;
+      setCloaked(document.hidden);
+    });
+    window.addEventListener("pagehide", () => { if (settings.cloak !== 0) setCloaked(true); });
+    window.addEventListener("pageshow", () => { if (settings.cloak !== 0 && !document.hidden) setCloaked(false); });
+  })();
   let doomCi = null, doomBooted = false, doomStarting = false, doomWanted = false;
 
   function doomSetState(txt, on) {
@@ -1415,6 +1452,29 @@
       ta.remove();
     }
   }
+
+  // ============================================================
+  //  "Open in a new tab" pills — always open, even when the
+  //  browser's popup blocker swallows target="_blank".
+  // ============================================================
+  (function wireExtLinks() {
+    const row = $("extLinks");
+    if (!row) return;
+    row.addEventListener("click", e => {
+      const a = e.target.closest ? e.target.closest(".quick-chip") : null;
+      if (!a || !a.href) return;           // let the plain href work if JS is off
+      e.preventDefault();
+      let win = null;
+      try { win = window.open(a.href, "_blank"); } catch (err) {}
+      if (win) {
+        try { win.opener = null; } catch (err) {}
+        return;
+      }
+      const name = (a.textContent || "").replace(/↗/g, "").trim() || "the link";
+      toast("Popup blocked — opening " + name + " in this tab.");
+      setTimeout(() => { location.href = a.href; }, 700);
+    });
+  })();
 
   function renderLinks() {
     const here = location.href;

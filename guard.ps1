@@ -39,7 +39,7 @@ $alive = $false
 if ($current) {
     try {
         $r = Invoke-WebRequest -Uri $current -UseBasicParsing -TimeoutSec 25 -ErrorAction Stop
-        if ($r.StatusCode -eq 200 -and $r.Content -match "NEON ARCADE") { $alive = $true }
+        if ($r.StatusCode -eq 200 -and $r.Content -match "DeskHub") { $alive = $true }
     } catch { }
 }
 

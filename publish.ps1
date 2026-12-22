@@ -80,7 +80,7 @@ for ($i = 0; $i -lt 30; $i++) {
     Start-Sleep -Seconds 4
     try {
         $r = Invoke-WebRequest -Uri $newLink -UseBasicParsing -TimeoutSec 10 -ErrorAction Stop
-        if ($r.StatusCode -eq 200 -and $r.Content -match "NEON ARCADE") { $live = $true; break }
+        if ($r.StatusCode -eq 200 -and $r.Content -match "DeskHub") { $live = $true; break }
     } catch { }
 }
 if ($live) { Write-Host "LIVE -> $newLink" -ForegroundColor Green }

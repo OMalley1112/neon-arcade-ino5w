@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NEON ARCADE — DOOM · YouTube · TikTok · Spotify · AI</title>
-<meta name="description" content="Play DOOM in your browser, search YouTube and Spotify without leaving the page, scroll a TikTok feed and chat with a built-in AI. No login, no install.">
+<title>DeskHub — Web Workspace</title>
+<meta name="description" content="A lightweight web workspace: browse, watch, listen and chat from one page. No login, no install.">
+<meta name="robots" content="index, follow">
+<meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23070a12'/><text y='.9em' font-size='84' x='6'>N</text></svg>">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -354,8 +356,8 @@
         <div class="set-card">
           <h3>Wallpaper</h3>
           <div class="wall-grid" id="wallGrid">
-            <button class="wall-swatch wall-neon active" data-wall="neon" title="Aurora (default)"></button>
-            <button class="wall-swatch wall-black" data-wall="black" title="Black"></button>
+            <button class="wall-swatch wall-neon" data-wall="neon" title="Aurora"></button>
+            <button class="wall-swatch wall-black active" data-wall="black" title="Black starfield (default)"></button>
             <button class="wall-swatch wall-purple" data-wall="purple" title="Deep purple"></button>
             <button class="wall-swatch wall-ocean" data-wall="ocean" title="Ocean"></button>
             <button class="wall-swatch wall-matrix" data-wall="matrix" title="Matrix"></button>
@@ -382,7 +384,12 @@
             <span class="switch"></span>
             <span class="switch-text">Cool stuff panel (right side)</span>
           </label>
-          <p class="hint">Both are remembered.</p>
+          <label class="switch-row">
+            <input type="checkbox" id="setCloak" checked>
+            <span class="switch"></span>
+            <span class="switch-text">Stealth tab (fakes the tab name when you switch away)</span>
+          </label>
+          <p class="hint">All remembered. Stealth shows &ldquo;Google Docs&rdquo; in the tab while you&rsquo;re on another window.</p>
         </div>
       </div>
     </section>
@@ -399,14 +406,14 @@
       <h3 class="section-sub">Mirror links (all still alive)</h3>
       <ul class="mirror-list" id="mirrorList"></ul>
 
-      <h3 class="section-sub">Open in a new tab</h3>
+      <h3 class="section-sub" id="extTitle">Open in a new tab</h3>
       <div class="quick-row" id="extLinks">
-        <a class="quick-chip" href="https://discord.com/app" target="_blank" rel="noopener">Discord</a>
-        <a class="quick-chip" href="https://www.twitch.tv" target="_blank" rel="noopener">Twitch</a>
-        <a class="quick-chip" href="https://www.reddit.com" target="_blank" rel="noopener">Reddit</a>
-        <a class="quick-chip" href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT</a>
-        <a class="quick-chip" href="https://www.youtube.com" target="_blank" rel="noopener">YouTube</a>
-        <a class="quick-chip" href="https://open.spotify.com" target="_blank" rel="noopener">Spotify</a>
+        <a class="quick-chip" data-brand="discord" href="https://discord.com/app" target="_blank" rel="noopener">Discord</a>
+        <a class="quick-chip" data-brand="twitch" href="https://www.twitch.tv" target="_blank" rel="noopener">Twitch</a>
+        <a class="quick-chip" data-brand="reddit" href="https://www.reddit.com" target="_blank" rel="noopener">Reddit</a>
+        <a class="quick-chip" data-brand="chatgpt" href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT</a>
+        <a class="quick-chip" data-brand="youtube" href="https://www.youtube.com" target="_blank" rel="noopener">YouTube</a>
+        <a class="quick-chip" data-brand="spotify" href="https://open.spotify.com" target="_blank" rel="noopener">Spotify</a>
       </div>
 
       <div class="note">
@@ -419,7 +426,7 @@
   </main>
 
   <footer>
-    NEON ARCADE &mdash; everything runs in your browser, nothing is installed
+    DeskHub &mdash; everything runs in your browser, nothing is installed
   </footer>
 
 </div>
