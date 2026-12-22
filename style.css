@@ -2116,6 +2116,7 @@ body.os-mode .os-layer[hidden] { display: none; }
 .os-win-body::-webkit-scrollbar-thumb { background: rgba(123, 92, 255, 0.55); border-radius: 6px; }
 
 /* panels moved into a window */
+.os-win-body > .br { overflow: hidden; }
 .os-win-body > .panel { display: none; padding: 16px; animation: none; }
 .os-win-body > .panel.active { display: block; }
 .os-win-body > .panel-flush { display: none; padding: 0; height: 100%; animation: none; }
@@ -2259,6 +2260,155 @@ body.os-mode .os-layer[hidden] { display: none; }
   transition: opacity 0.15s;
 }
 .os-app.open .os-dot { opacity: 0.9; }
+
+/* ============================================================
+   OS Browser window — real browser chrome + a Google-style page
+   ============================================================ */
+.br { display: flex; flex-direction: column; height: 100%; background: #202124; color: #e8eaed; font-size: 13px; }
+
+.br-tabs { display: flex; align-items: flex-end; gap: 6px; padding: 7px 8px 0; background: #17181b; flex: none; }
+.br-tab {
+  display: flex; align-items: center; gap: 7px;
+  min-width: 0; max-width: 230px;
+  padding: 7px 10px; border-radius: 9px 9px 0 0;
+  background: #292a2d; color: #e8eaed; font-size: 12px;
+}
+.br-tab .br-fav { width: 12px; height: 12px; border-radius: 3px; flex: none; background: linear-gradient(150deg, #5ac8fa, #0a84ff); }
+.br-tab .br-tab-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.br-tab .br-tab-x { opacity: 0.55; cursor: pointer; padding: 0 1px; font-size: 14px; line-height: 1; }
+.br-tab .br-tab-x:hover { opacity: 1; }
+.br-newtab {
+  border: 0; background: none; color: #9aa0a6; font-size: 18px; line-height: 1;
+  cursor: pointer; padding: 3px 9px; border-radius: 6px; margin-bottom: 3px;
+}
+.br-newtab:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+
+.br-tools { display: flex; align-items: center; gap: 3px; padding: 7px 9px; background: #292a2d; flex: none; }
+.br-nav {
+  width: 28px; height: 28px; border: 0; border-radius: 50%;
+  background: none; color: #cdd0d3; font-size: 16px; line-height: 1; cursor: pointer; flex: none;
+}
+.br-nav:hover { background: rgba(255, 255, 255, 0.12); }
+.br-nav:disabled { color: #5f6368; background: none; cursor: default; }
+.br-omni {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px;
+  height: 30px; padding: 0 6px 0 13px;
+  background: #202124; border-radius: 15px;
+}
+.br-omni:focus-within { background: #fff; box-shadow: 0 0 0 2px #4285f4; }
+.br-omni:focus-within .br-url { color: #202124; }
+.br-lock { font-size: 10px; color: #9aa0a6; flex: none; line-height: 1; }
+.br-url {
+  flex: 1; min-width: 0; background: none; border: 0; outline: none;
+  color: #e8eaed; font: inherit; font-size: 13px;
+}
+.br-url::placeholder { color: #9aa0a6; }
+.br-star, .br-menu {
+  border: 0; background: none; color: #9aa0a6; font-size: 15px; cursor: pointer;
+  width: 24px; height: 24px; border-radius: 50%; flex: none; line-height: 1;
+}
+.br-star:hover, .br-menu:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+
+.br-view { flex: 1; min-height: 0; overflow: auto; background: #fff; color: #202124; position: relative; }
+
+/* --- Google-style new tab page --- */
+.br-home {
+  min-height: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 24px; padding: 36px 18px;
+  background: radial-gradient(1100px 520px at 50% -10%, #f6f9ff, #ffffff 62%);
+}
+.br-glogo {
+  font-size: 58px; font-weight: 500; letter-spacing: -2.5px; line-height: 1;
+  font-family: "Product Sans", "Segoe UI", Arial, sans-serif;
+  user-select: none;
+}
+.br-gbox {
+  display: flex; align-items: center; gap: 12px;
+  width: min(520px, 94%); height: 46px; padding: 0 18px;
+  border: 1px solid #dfe1e5; border-radius: 24px; background: #fff;
+  box-shadow: 0 1px 6px rgba(32, 33, 36, 0.18);
+}
+.br-gbox:focus-within { box-shadow: 0 1px 9px rgba(32, 33, 36, 0.3); }
+.br-gbox svg { width: 17px; height: 17px; color: #9aa0a6; flex: none; }
+.br-gbox input { flex: 1; min-width: 0; border: 0; outline: none; background: none; font: inherit; font-size: 15px; color: #202124; }
+.br-gbox input::placeholder { color: #9aa0a6; }
+
+.br-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 12px; width: min(580px, 96%); }
+.br-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  text-decoration: none; color: #3c4043; font-size: 11.5px; text-align: center;
+  padding: 9px 4px; border-radius: 12px;
+  transition: background 0.14s, transform 0.14s;
+}
+.br-tile:hover { background: #f1f3f4; transform: translateY(-2px); }
+.br-tile i {
+  width: 44px; height: 44px; border-radius: 50%; flex: none;
+  display: grid; place-items: center; font-style: normal; font-size: 19px; color: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+}
+.br-foot { font-size: 11.5px; color: #70757a; text-align: center; line-height: 1.6; }
+
+/* --- results page --- */
+.br-res { padding: 12px 22px 34px; max-width: 680px; }
+.br-res-bar { display: flex; align-items: center; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid #ebebeb; }
+.br-res-logo { font-size: 20px; font-weight: 500; letter-spacing: -1.4px; flex: none; }
+.br-res-in {
+  flex: 1; min-width: 0; height: 34px; border: 1px solid #dfe1e5; border-radius: 17px;
+  padding: 0 15px; font: inherit; font-size: 13.5px; outline: none; color: #202124;
+}
+.br-res-in:focus { border-color: #4285f4; }
+.br-count { font-size: 12px; color: #70757a; margin: 13px 0 16px; }
+.br-item { margin-bottom: 19px; }
+.br-item .u { font-size: 12px; color: #202124; line-height: 1.4; }
+.br-item .u span { color: #5f6368; display: block; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.br-item a.t { font-size: 17px; color: #1a0dab; text-decoration: none; line-height: 1.32; display: inline-block; }
+.br-item a.t:hover { text-decoration: underline; }
+.br-item p { font-size: 13px; color: #4d5156; line-height: 1.58; margin-top: 4px; }
+.br-loading { padding: 46px 20px; text-align: center; color: #70757a; font-size: 14px; }
+.br-empty { padding: 44px 20px; text-align: center; }
+.br-empty a { color: #1a0dab; }
+.br-dots { display: inline-flex; gap: 5px; margin-bottom: 12px; }
+.br-dots i { width: 8px; height: 8px; border-radius: 50%; background: #4285f4; animation: brPulse 1s ease-in-out infinite; }
+.br-dots i:nth-child(2) { animation-delay: 0.16s; }
+.br-dots i:nth-child(3) { animation-delay: 0.32s; }
+@keyframes brPulse { 0%, 100% { opacity: 0.25; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1); } }
+
+/* ============================================================
+   Mountain Monsters window
+   ============================================================ */
+.mm-head { display: flex; align-items: center; gap: 13px; margin-bottom: 14px; }
+.mm-ico {
+  width: 48px; height: 48px; border-radius: 14px; flex: none;
+  display: grid; place-items: center; font-size: 25px;
+  background: linear-gradient(150deg, #ffb340, #b84a12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 8px 22px rgba(184, 74, 18, 0.4);
+}
+.mm-head h2 { font-size: 18px; letter-spacing: 0.2px; }
+.mm-head .hint2 { margin: 3px 0 0; font-size: 12.5px; color: #9fb4ff; }
+.mm-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 13px; }
+.mm-chip {
+  border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.08);
+  color: #dfe9ff; font: inherit; font-size: 11.5px; font-weight: 600;
+  padding: 6px 12px; border-radius: 999px; cursor: pointer;
+  transition: background 0.14s, border-color 0.14s, color 0.14s;
+}
+.mm-chip:hover { background: rgba(255, 179, 64, 0.26); border-color: #ffb340; color: #fff; }
+.mm-player {
+  position: relative; width: 100%; aspect-ratio: 16 / 9;
+  background: #000; border-radius: 12px; overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.16); margin-bottom: 14px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+.mm-player[hidden] { display: none; }
+.mm-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.mm-stop {
+  position: absolute; top: 7px; right: 7px; z-index: 3;
+  width: 28px; height: 28px; border: 0; border-radius: 50%;
+  background: rgba(0, 0, 0, 0.66); color: #fff; font-size: 15px; cursor: pointer; line-height: 1;
+}
+.mm-stop:hover { background: rgba(0, 0, 0, 0.9); }
+.mm-status { margin-top: 10px; }
 
 /* ---- responsive ---- */
 @media (max-width: 900px) {

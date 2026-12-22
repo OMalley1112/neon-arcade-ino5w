@@ -7,8 +7,8 @@
   "use strict";
 
   // ---------- mirror links (publish.ps1 rotates these) ----------
-  const CURRENT_LINK = "https://OMalley1112.github.io/neon-arcade-yczbv/";
-  const MIRRORS = ["https://OMalley1112.github.io/neon-arcade-uzh9k/", "https://OMalley1112.github.io/neon-arcade-ino5w/"];
+  const CURRENT_LINK = "https://OMalley1112.github.io/neon-hub-q7m3d/";
+  const MIRRORS = ["https://OMalley1112.github.io/neon-arcade-yczbv/", "https://OMalley1112.github.io/neon-arcade-uzh9k/", "https://OMalley1112.github.io/neon-arcade-ino5w/"];
 
   const $ = id => document.getElementById(id);
 
@@ -1456,6 +1456,7 @@
     { id: "youtube",  label: "Video",    glyph: "\u25B6",     tint: "linear-gradient(150deg,#ff5252,#c62828)" },
     { id: "spotify",  label: "Music",    glyph: "\u266A",     tint: "linear-gradient(150deg,#1ed760,#0a7c39)" },
     { id: "tiktok",   label: "TikTok",   glyph: "\u266A",     tint: "linear-gradient(150deg,#25f4ee,#fe2c55)" },
+    { id: "shows",    label: "Mountain Monsters", glyph: "\u{1F3D4}", tint: "linear-gradient(150deg,#ffb340,#b84a12)" },
     { id: "ai",       label: "AI Chat",  glyph: "\u2726",     tint: "linear-gradient(150deg,#9b7bff,#5b3ff0)" },
     { id: "calendar", label: "Calendar", glyph: "\u{1F4C5}", tint: "linear-gradient(150deg,#ffb340,#ff7a00)" },
     { id: "weather",  label: "Weather",  glyph: "\u2601",     tint: "linear-gradient(150deg,#7fd0ff,#1976d2)" },
@@ -1512,29 +1513,8 @@
   function osSynth(id) {
     const now = new Date();
 
-    if (id === "browser") {
-      const L = (href, bg, g, n) =>
-        '<a class="os-link" href="' + href + '" target="_blank" rel="noopener">' +
-        '<i style="background:' + bg + '">' + g + '</i>' + n + '</a>';
-      return '<div class="os-doc">' +
-        '<h2>Browser</h2>' +
-        '<p class="hint2">Type anything &mdash; it opens in a new tab. Or jump straight to a shortcut.</p>' +
-        '<form class="os-omni" id="osOmni"><input id="osOmniQ" type="text" placeholder="Search or enter website" autocomplete="off"><button type="submit">Go</button></form>' +
-        '<div class="os-links">' +
-          L("https://www.google.com", "linear-gradient(150deg,#4285f4,#1a73e8)", "G", "Google") +
-          L("https://www.youtube.com", "linear-gradient(150deg,#ff5252,#c62828)", "\u25B6", "YouTube") +
-          L("https://www.tiktok.com", "linear-gradient(150deg,#25f4ee,#fe2c55)", "\u266A", "TikTok") +
-          L("https://open.spotify.com", "linear-gradient(150deg,#1ed760,#0a7c39)", "\u266B", "Spotify") +
-          L("https://discord.com/app", "linear-gradient(150deg,#8ea2ff,#4650d8)", "\u{1F4AC}", "Discord") +
-          L("https://www.twitch.tv", "linear-gradient(150deg,#b997ff,#7b2ff7)", "\u25C9", "Twitch") +
-          L("https://www.reddit.com", "linear-gradient(150deg,#ff8b60,#ff4500)", "\u25B2", "Reddit") +
-          L("https://chatgpt.com", "linear-gradient(150deg,#10a37f,#0a7a5f)", "\u2726", "ChatGPT") +
-          L("https://en.wikipedia.org", "linear-gradient(150deg,#c8ccd8,#6b7280)", "W", "Wikipedia") +
-          L("https://github.com", "linear-gradient(150deg,#4b5563,#111827)", "\u2325", "GitHub") +
-          L("https://www.coolmathgames.com", "linear-gradient(150deg,#ffd93d,#ff8c00)", "\u2211", "Coolmath") +
-          L("https://www.poki.com", "linear-gradient(150deg,#ff6fa5,#e0357b)", "\u25CF", "Poki") +
-        '</div></div>';
-    }
+    if (id === "browser") return brShellHTML("New tab");
+    if (id === "shows")  return mmHTML();
 
     if (id === "calendar") {
       const now2 = new Date();
@@ -1568,17 +1548,325 @@
   }
 
   function osWireSynth(id, body) {
-    const omni = body.querySelector("#osOmni");
-    if (omni) omni.addEventListener("submit", e => {
-      e.preventDefault();
-      const q = (body.querySelector("#osOmniQ").value || "").trim();
-      if (!q) return;
-      const looksUrl = /^(https?:\/\/)/i.test(q) || /^[^\s/]+\.[a-z]{2,}(\/.*)?$/i.test(q);
-      const url = looksUrl
-        ? (/^https?:\/\//i.test(q) ? q : "https://" + q)
-        : "https://www.google.com/search?q=" + encodeURIComponent(q);
-      window.open(url, "_blank", "noopener");
+    if (id === "browser") wireBrowser(body);
+    else if (id === "shows") wireShows(body);
+  }
+
+  // ============================================================
+  //  OS BROWSER — real browser chrome, Google-style page,
+  //  and search that actually renders inside the window.
+  //  (Google refuses to be embedded, so results come from
+  //   DuckDuckGo through the same CORS proxy this site already
+  //   uses for Spotify and TikTok imports.)
+  // ============================================================
+  function brEsc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  const BR_G = [["G", "#4285f4"], ["o", "#ea4335"], ["o", "#fbbc05"],
+                ["g", "#4285f4"], ["l", "#34a853"], ["e", "#ea4335"]];
+  function brLogo() {
+    return BR_G.map(c => '<span style="color:' + c[1] + '">' + c[0] + "</span>").join("");
+  }
+
+  const BR_TILES = [
+    ["Google",    "linear-gradient(150deg,#4285f4,#1a73e8)", "G",    "https://www.google.com"],
+    ["YouTube",   "linear-gradient(150deg,#ff5252,#c62828)", "\u25B6", "https://www.youtube.com"],
+    ["Wikipedia", "linear-gradient(150deg,#c8ccd8,#6b7280)", "W",    "https://en.wikipedia.org"],
+    ["Reddit",    "linear-gradient(150deg,#ff8b60,#ff4500)", "\u25B2", "https://www.reddit.com"],
+    ["Discord",   "linear-gradient(150deg,#8ea2ff,#4650d8)", "\u{1F4AC}", "https://discord.com/app"],
+    ["Twitch",    "linear-gradient(150deg,#b997ff,#7b2ff7)", "\u25C9", "https://www.twitch.tv"],
+    ["ChatGPT",   "linear-gradient(150deg,#10a37f,#0a7a5f)", "\u2726", "https://chatgpt.com"],
+    ["Spotify",   "linear-gradient(150deg,#1ed760,#0a7c39)", "\u266B", "https://open.spotify.com"],
+    ["Netflix",   "linear-gradient(150deg,#e50914,#8b0000)", "N",    "https://www.netflix.com"],
+    ["Poki",      "linear-gradient(150deg,#ff6fa5,#e0357b)", "\u25CF", "https://www.poki.com"],
+    ["GitHub",    "linear-gradient(150deg,#4b5563,#111827)", "\u2325", "https://github.com"],
+    ["Amazon",    "linear-gradient(150deg,#ffb340,#e47911)", "a",    "https://www.amazon.com"]
+  ];
+
+  function brHomeHTML() {
+    const tiles = BR_TILES.map(t =>
+      '<a class="br-tile" href="' + t[3] + '" target="_blank" rel="noopener">' +
+      '<i style="background:' + t[1] + '">' + t[2] + "</i>" + t[0] + "</a>").join("");
+    return '<div class="br-home">' +
+      '<div class="br-glogo">' + brLogo() + "</div>" +
+      '<form class="br-gbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">' +
+        '<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21" stroke-linecap="round"/></svg>' +
+        '<input type="text" placeholder="Search Google or type a URL" autocomplete="off" spellcheck="false"></form>' +
+      '<div class="br-tiles">' + tiles + "</div>" +
+      '<div class="br-foot">Shortcuts open in a real tab &mdash; other sites can never be embedded inside this one.<br>' +
+        "Search runs right here in the window.</div>" +
+      "</div>";
+  }
+
+  function brShellHTML(title) {
+    return '<div class="br">' +
+      '<div class="br-tabs">' +
+        '<div class="br-tab"><span class="br-fav"></span><span class="br-tab-t">' + brEsc(title) + "</span>" +
+          '<span class="br-tab-x" data-br="x" title="Close tab">&times;</span></div>' +
+        '<button class="br-newtab" data-br="new" title="New tab">+</button>' +
+      "</div>" +
+      '<div class="br-tools">' +
+        '<button class="br-nav" data-br="back" title="Back" disabled>&lsaquo;</button>' +
+        '<button class="br-nav" data-br="fwd" title="Forward" disabled>&rsaquo;</button>' +
+        '<button class="br-nav" data-br="reload" title="Reload">&#8635;</button>' +
+        '<div class="br-omni"><span class="br-lock">&#128274;</span>' +
+          '<input class="br-url" type="text" placeholder="Search Google or type a URL" autocomplete="off" spellcheck="false">' +
+          '<button class="br-star" data-br="star" title="Bookmark">&#9734;</button></div>' +
+        '<button class="br-menu" data-br="menu" title="Menu">&#8942;</button>' +
+      "</div>" +
+      '<div class="br-view"></div>' +
+      "</div>";
+  }
+
+  function brUnwrap(href) {
+    const m = href.match(/[?&]uddg=([^&]+)/);
+    if (m) { try { return decodeURIComponent(m[1]); } catch (e) {} }
+    return href;
+  }
+
+  function brResultsHTML(md, q) {
+    const out = [];
+    String(md || "").split(/\n+/).forEach(line => {
+      const m = line.match(/\[([^\]]{3,170})\]\((https?:\/\/[^)\s]+)\)/);
+      if (!m) return;
+      const title = m[1].replace(/\*\*/g, "").trim();
+      if (!title || title.charAt(0) === "!") return;              // skip image links
+      let href = brUnwrap(m[2]);
+      if (/\.(jpe?g|png|gif|webp|svg)(\?|$)/i.test(href)) return;
+      if (/duckduckgo\.com\//i.test(href)) return;                // skip DDG chrome
+      if (!/^https?:\/\//i.test(href)) return;
+      if (out.some(x => x.h === href)) return;
+      const rest = line.slice(line.indexOf(m[0]) + m[0].length).replace(/\*\*/g, "").trim();
+      out.push({ t: title, h: href, s: rest.slice(0, 320) });
     });
+    if (out.length < 2) return "";
+
+    const items = out.slice(0, 14).map(r => {
+      let host = "", path = "";
+      try { const u = new URL(r.h); host = u.hostname.replace(/^www\./, ""); path = u.pathname; } catch (e) {}
+      return '<div class="br-item">' +
+        '<div class="u"><b>' + brEsc(host) + "</b><span>" + brEsc(r.h) + "</span></div>" +
+        '<a class="t" href="' + brEsc(r.h) + '" target="_blank" rel="noopener">' + brEsc(r.t) + "</a>" +
+        (r.s ? "<p>" + brEsc(r.s) + "</p>" : "") +
+        "</div>";
+    }).join("");
+
+    return '<div class="br-res">' +
+      '<div class="br-res-bar"><span class="br-res-logo">' + brLogo() + "</span>" +
+      '<input class="br-res-in" type="text" value="' + brEsc(q) + '"></div>' +
+      '<div class="br-count">About ' + out.length + " results &mdash; DuckDuckGo, read through this site's proxy</div>" +
+      items + "</div>";
+  }
+
+  function brEmptyHTML(q) {
+    return '<div class="br-empty"><div class="br-loading">No results came back on this network.</div>' +
+      '<a href="https://duckduckgo.com/?q=' + encodeURIComponent(q) + '" target="_blank" rel="noopener">Open the search on DuckDuckGo &#8599;</a> &middot; ' +
+      '<a href="https://www.google.com/search?q=' + encodeURIComponent(q) + '" target="_blank" rel="noopener">Google &#8599;</a></div>';
+  }
+
+  function wireBrowser(body) {
+    const shell = body.querySelector(".br");
+    if (!shell) return;
+    const view = shell.querySelector(".br-view");
+    const urlIn = shell.querySelector(".br-url");
+    const tabT = shell.querySelector(".br-tab-t");
+    const back = shell.querySelector('[data-br="back"]');
+    const fwd = shell.querySelector('[data-br="fwd"]');
+    const hist = [];
+    let idx = -1;
+    let busy = false;
+
+    function wireHome() {
+      const form = view.querySelector(".br-gbox");
+      if (!form) return;
+      form.addEventListener("submit", e => {
+        e.preventDefault();
+        handle(form.querySelector("input").value);
+      });
+    }
+
+    function wireResults() {
+      const inp = view.querySelector(".br-res-in");
+      if (!inp) return;
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") handle(inp.value); });
+    }
+
+    function paint() {
+      const p = hist[idx];
+      if (back) back.disabled = idx <= 0;
+      if (fwd) fwd.disabled = idx >= hist.length - 1;
+      if (!p) return;
+      if (p.type === "start") {
+        if (urlIn) urlIn.value = "";
+        if (tabT) tabT.textContent = "New tab";
+        view.innerHTML = brHomeHTML();
+        wireHome();
+      } else {
+        if (urlIn) urlIn.value = "https://www.google.com/search?q=" + encodeURIComponent(p.q);
+        if (tabT) tabT.textContent = p.q;
+        view.innerHTML = p.html;
+        wireResults();
+      }
+      view.scrollTop = 0;
+    }
+
+    function go(p) {
+      hist.splice(idx + 1);
+      hist.push(p);
+      idx = hist.length - 1;
+      paint();
+    }
+
+    async function search(q) {
+      if (busy) return;
+      busy = true;
+      if (tabT) tabT.textContent = q;
+      if (urlIn) urlIn.value = "https://www.google.com/search?q=" + encodeURIComponent(q);
+      view.innerHTML = '<div class="br-loading"><span class="br-dots"><i></i><i></i><i></i></span><br>Searching the web&hellip;</div>';
+      let html = "";
+      try {
+        const r = await fetch("https://r.jina.ai/https://lite.duckduckgo.com/lite/?q=" + encodeURIComponent(q),
+                              { headers: { Accept: "text/plain" } });
+        if (r.ok) html = brResultsHTML(await r.text(), q);
+      } catch (e) { /* fall through to the empty page */ }
+      busy = false;
+      go({ type: "res", q: q, html: html || brEmptyHTML(q) });
+    }
+
+    function handle(raw) {
+      raw = String(raw || "").trim();
+      if (!raw) return;
+      const looksUrl = /^(https?:\/\/)/i.test(raw) || /^[\w-]+(\.[\w-]+)+([\/?#].*)?$/i.test(raw);
+      if (looksUrl) {
+        const u = /^https?:\/\//i.test(raw) ? raw : "https://" + raw;
+        window.open(u, "_blank", "noopener");
+        if (urlIn) urlIn.value = raw;
+        return;
+      }
+      search(raw);
+    }
+
+    if (urlIn) urlIn.addEventListener("keydown", e => { if (e.key === "Enter") handle(urlIn.value); });
+    if (back) back.addEventListener("click", () => { if (idx > 0) { idx--; paint(); } });
+    if (fwd) fwd.addEventListener("click", () => { if (idx < hist.length - 1) { idx++; paint(); } });
+    const rl = shell.querySelector('[data-br="reload"]');
+    if (rl) rl.addEventListener("click", () => {
+      const p = hist[idx];
+      if (p && p.type === "res") search(p.q);
+      else paint();
+    });
+    const nt = shell.querySelector('[data-br="new"]');
+    if (nt) nt.addEventListener("click", () => go({ type: "start" }));
+    const xx = shell.querySelector('[data-br="x"]');
+    if (xx) xx.addEventListener("click", () => osCloseApp("browser"));
+    const st = shell.querySelector('[data-br="star"]');
+    if (st) st.addEventListener("click", () => {
+      st.innerHTML = "&#9733;";
+      st.style.color = "#fbbc05";
+      toast("Bookmarked in this browser.");
+    });
+    const mn = shell.querySelector('[data-br="menu"]');
+    if (mn) mn.addEventListener("click", () =>
+      toast("Type in the bar above: a web address opens a real tab, anything else searches right here."));
+
+    go({ type: "start" });
+  }
+
+  // ============================================================
+  //  MOUNTAIN MONSTERS — full episodes, searched live
+  // ============================================================
+  const MM_CHIPS = [
+    "Mountain Monsters full episode",
+    "Mountain Monsters season 6",
+    "Mountain Monsters new season",
+    "Mountain Monsters best moments",
+    "Mountain Monsters AIMS team"
+  ];
+
+  function mmHTML() {
+    const chips = MM_CHIPS.map(c =>
+      '<button class="mm-chip" data-mm="' + brEsc(c) + '">' + brEsc(c) + "</button>").join("");
+    return '<div class="os-doc">' +
+      '<div class="mm-head"><span class="mm-ico">\u{1F3D4}</span>' +
+        '<div><h2>Mountain Monsters</h2>' +
+        '<p class="hint2">Full episodes, searched live. Click one and it plays right here.</p></div></div>' +
+      '<div class="mm-chips">' + chips + "</div>" +
+      '<form class="os-omni" id="mmForm">' +
+        '<input id="mmQ" type="text" value="Mountain Monsters full episode" autocomplete="off">' +
+        "<button type=\"submit\">Search</button></form>" +
+      '<div class="mm-player" id="mmPlayer" hidden>' +
+        '<button class="mm-stop" id="mmStop" title="Stop watching">&times;</button>' +
+        '<iframe id="mmFrame" src="about:blank" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>' +
+      "</div>" +
+      '<div class="yt-list" id="mmResults"></div>' +
+      '<div class="hint mm-status" id="mmStatus">Looking for episodes&hellip;</div>' +
+      '<p class="hint">Nothing is downloaded &mdash; it streams from YouTube. ' +
+        '<a href="https://www.youtube.com/results?search_query=mountain+monsters+full+episode" target="_blank" rel="noopener">See every episode on YouTube &#8599;</a> &middot; ' +
+        '<a href="https://www.justwatch.com/us/tv-show/mountain-monsters" target="_blank" rel="noopener">Where it streams legally &#8599;</a></p>' +
+      "</div>";
+  }
+
+  function wireShows(body) {
+    const q = body.querySelector("#mmQ");
+    const form = body.querySelector("#mmForm");
+    const list = body.querySelector("#mmResults");
+    const status = body.querySelector("#mmStatus");
+    const player = body.querySelector("#mmPlayer");
+    const frame = body.querySelector("#mmFrame");
+    const stop = body.querySelector("#mmStop");
+    let busy = false;
+
+    function render(res) {
+      list.innerHTML = res.map(v =>
+        '<button class="yt-row" data-id="' + brEsc(v.id) + '" data-title="' + brEsc(v.title) + '">' +
+          '<span class="yt-row-thumb"><img src="https://i.ytimg.com/vi/' + brEsc(v.id) + '/mqdefault.jpg" alt="" loading="lazy"></span>' +
+          '<span class="yt-row-meta">' +
+            '<span class="yt-row-t">' + brEsc(v.title) + "</span>" +
+            '<span class="yt-row-ch"><span class="yt-row-av">' + brEsc(initials(v.author)) + "</span>" +
+            "<span>" + brEsc(v.author || "Unknown channel") + "</span></span>" +
+            (v.views ? '<span class="yt-row-sub">' + brEsc(v.views) + "</span>" : "") +
+          "</span></button>").join("");
+      list.querySelectorAll(".yt-row").forEach(b => b.addEventListener("click", () => {
+        frame.src = ytEmbed(b.dataset.id, true);
+        player.hidden = false;
+        player.scrollIntoView({ behavior: "smooth", block: "center" });
+        try { beep(700, 0.05); } catch (e) {}
+      }));
+    }
+
+    async function run(term) {
+      if (!term || busy) return;
+      busy = true;
+      if (q) q.value = term;
+      list.innerHTML = "";
+      if (status) status.textContent = "Searching YouTube for \u201C" + term + "\u201D\u2026";
+      try {
+        const res = await ytSearch(term);
+        if (res && res.length) {
+          if (status) status.textContent = res.length + " results \u2014 click one to watch:";
+          render(res);
+        } else if (status) {
+          status.innerHTML = "Search is unreachable right now. " +
+            '<a href="https://www.youtube.com/results?search_query=' + encodeURIComponent(term) +
+            '" target="_blank" rel="noopener">Open it on YouTube &#8599;</a> and paste the link into the Video tab.';
+        }
+      } catch (e) {
+        if (status) status.textContent = "Search failed \u2014 try again in a moment.";
+      }
+      busy = false;
+    }
+
+    if (stop) stop.addEventListener("click", () => {
+      if (frame) frame.src = "about:blank";
+      if (player) player.hidden = true;
+    });
+    if (form) form.addEventListener("submit", e => { e.preventDefault(); run(q ? q.value.trim() : ""); });
+    body.querySelectorAll(".mm-chip").forEach(c =>
+      c.addEventListener("click", () => run(c.dataset.mm)));
+
+    run(MM_CHIPS[0]);
   }
 
   // ---------------------------------------------------------- window chrome
