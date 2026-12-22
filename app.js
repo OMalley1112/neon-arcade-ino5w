@@ -7,8 +7,8 @@
   "use strict";
 
   // ---------- mirror links (publish.ps1 rotates these) ----------
-  const CURRENT_LINK = "https://OMalley1112.github.io/neon-hub-10l4a/";
-  const MIRRORS = ["https://OMalley1112.github.io/neon-hub-i95fr/", "https://OMalley1112.github.io/neon-hub-iup7n/", "https://OMalley1112.github.io/neon-hub-u0bzk/", "https://OMalley1112.github.io/neon-hub-q7m3d/", "https://OMalley1112.github.io/neon-arcade-yczbv/", "https://OMalley1112.github.io/neon-arcade-uzh9k/", "https://OMalley1112.github.io/neon-arcade-ino5w/"];
+  const CURRENT_LINK = "https://OMalley1112.github.io/neon-hub-im9ma/";
+  const MIRRORS = ["https://OMalley1112.github.io/neon-hub-10l4a/", "https://OMalley1112.github.io/neon-hub-i95fr/", "https://OMalley1112.github.io/neon-hub-iup7n/", "https://OMalley1112.github.io/neon-hub-u0bzk/", "https://OMalley1112.github.io/neon-hub-q7m3d/", "https://OMalley1112.github.io/neon-arcade-yczbv/", "https://OMalley1112.github.io/neon-arcade-uzh9k/", "https://OMalley1112.github.io/neon-arcade-ino5w/"];
 
   const $ = id => document.getElementById(id);
 
@@ -580,6 +580,9 @@
   const ytFallback = $("ytFallback");
 
   function ytEmbed(id, autoplay) {
+    // referrerpolicy="origin" on the frame: YouTube returns Error 153
+    // ("Video player configuration error") when the referrer is missing.
+    try { ytFrame.referrerPolicy = "origin"; } catch (e) {}
     return "https://www.youtube-nocookie.com/embed/" + id + "?rel=0" + (autoplay ? "&autoplay=1" : "");
   }
 
