@@ -7,8 +7,8 @@
   "use strict";
 
   // ---------- mirror links (publish.ps1 rotates these) ----------
-  const CURRENT_LINK = "https://OMalley1112.github.io/neon-hub-q7m3d/";
-  const MIRRORS = ["https://OMalley1112.github.io/neon-arcade-yczbv/", "https://OMalley1112.github.io/neon-arcade-uzh9k/", "https://OMalley1112.github.io/neon-arcade-ino5w/"];
+  const CURRENT_LINK = "https://OMalley1112.github.io/neon-hub-u0bzk/";
+  const MIRRORS = ["https://OMalley1112.github.io/neon-hub-q7m3d/", "https://OMalley1112.github.io/neon-arcade-yczbv/", "https://OMalley1112.github.io/neon-arcade-uzh9k/", "https://OMalley1112.github.io/neon-arcade-ino5w/"];
 
   const $ = id => document.getElementById(id);
 
@@ -1457,6 +1457,7 @@
     { id: "spotify",  label: "Music",    glyph: "\u266A",     tint: "linear-gradient(150deg,#1ed760,#0a7c39)" },
     { id: "tiktok",   label: "TikTok",   glyph: "\u266A",     tint: "linear-gradient(150deg,#25f4ee,#fe2c55)" },
     { id: "shows",    label: "Mountain Monsters", glyph: "\u{1F3D4}", tint: "linear-gradient(150deg,#ffb340,#b84a12)" },
+    { id: "hunter",   label: "Hunter",   glyph: "\u{1F3AF}", tint: "linear-gradient(150deg,#5cd46a,#1b7a2e)" },
     { id: "ai",       label: "AI Chat",  glyph: "\u2726",     tint: "linear-gradient(150deg,#9b7bff,#5b3ff0)" },
     { id: "calendar", label: "Calendar", glyph: "\u{1F4C5}", tint: "linear-gradient(150deg,#ffb340,#ff7a00)" },
     { id: "weather",  label: "Weather",  glyph: "\u2601",     tint: "linear-gradient(150deg,#7fd0ff,#1976d2)" },
@@ -1515,6 +1516,7 @@
 
     if (id === "browser") return brShellHTML("New tab");
     if (id === "shows")  return mmHTML();
+    if (id === "hunter") return hnHTML();
 
     if (id === "calendar") {
       const now2 = new Date();
@@ -1550,6 +1552,7 @@
   function osWireSynth(id, body) {
     if (id === "browser") wireBrowser(body);
     else if (id === "shows") wireShows(body);
+    else if (id === "hunter") wireHunter(body);
   }
 
   // ============================================================
@@ -1867,6 +1870,58 @@
       c.addEventListener("click", () => run(c.dataset.mm)));
 
     run(MM_CHIPS[0]);
+  }
+
+  // ============================================================
+  //  HUNTER — launchpad for theHunter: Call of the Wild (the
+  //  owner's real copy, via Steam) plus a hunt that runs right
+  //  inside the window for machines without Steam.
+  // ============================================================
+  const HN_GAMES = [
+    { id: "wild-hunter-3d",      name: "Wild Hunter 3D" },
+    { id: "jungle-deer-hunting", name: "Jungle Deer Hunting" }
+  ];
+
+  function hnHTML() {
+    const chips = HN_GAMES.map((g, i) =>
+      '<button class="mm-chip hn-chip' + (i ? "" : " on") + '" data-hn="' + g.id + '">' +
+      brEsc(g.name) + "</button>").join("");
+    return '<div class="os-doc hn">' +
+      '<div class="hn-head"><span class="hn-ico">\u{1F3AF}</span>' +
+        '<div><h2>theHunter: Call of the Wild</h2>' +
+        '<p class="hint2">Your copy on Steam \u2014 the full game, launched from here.</p></div></div>' +
+      '<div class="hn-launch">' +
+        '<a class="hn-go" href="steam://rungameid/518790">\u25B6 Launch full game</a>' +
+        '<span class="hn-go-note">opens Steam on this PC and starts it</span>' +
+      "</div>" +
+      '<div class="hn-stats">' +
+        "<span><b>122.96 GB</b>installed</span>" +
+        "<span><b>134.1 h</b>play time</span>" +
+        "<span><b>43/160</b>achievements</span>" +
+        "<span><b>Nov 21</b>last played</span>" +
+      "</div>" +
+      '<div class="hn-sub">No Steam handy? Hunt in this window</div>' +
+      '<div class="mm-chips">' + chips + "</div>" +
+      '<div class="hn-frame"><iframe id="hnFrame" ' +
+        'src="https://www.crazygames.com/embed/wild-hunter-3d" title="Wild Hunter 3D" ' +
+        'allow="autoplay; fullscreen; pointer-lock; gyroscope; accelerometer" allowfullscreen></iframe></div>' +
+      '<p class="hint">The full game is a 122.96 GB Steam install \u2014 no website can host it, ' +
+        'so the button above starts your own copy instead. ' +
+        '<a href="https://store.steampowered.com/app/518790/" target="_blank" rel="noopener">Steam page &#8599;</a> \u00b7 ' +
+        '<a href="https://www.thehunter.com/" target="_blank" rel="noopener">theHunter Classic (free) &#8599;</a></p>' +
+      "</div>";
+  }
+
+  function wireHunter(body) {
+    const frame = body.querySelector("#hnFrame");
+    body.querySelectorAll(".hn-chip").forEach(c => c.addEventListener("click", () => {
+      body.querySelectorAll(".hn-chip").forEach(x => x.classList.remove("on"));
+      c.classList.add("on");
+      if (frame) frame.src = "https://www.crazygames.com/embed/" + c.dataset.hn;
+      try { beep(700, 0.05); } catch (e) {}
+    }));
+    const go = body.querySelector(".hn-go");
+    if (go) go.addEventListener("click", () => toast("Launching through Steam\u2026"));
   }
 
   // ---------------------------------------------------------- window chrome
