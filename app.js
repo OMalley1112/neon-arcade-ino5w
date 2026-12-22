@@ -7,8 +7,8 @@
   "use strict";
 
   // ---------- mirror links (publish.ps1 rotates these) ----------
-  const CURRENT_LINK = "https://OMalley1112.github.io/neon-hub-u0bzk/";
-  const MIRRORS = ["https://OMalley1112.github.io/neon-hub-q7m3d/", "https://OMalley1112.github.io/neon-arcade-yczbv/", "https://OMalley1112.github.io/neon-arcade-uzh9k/", "https://OMalley1112.github.io/neon-arcade-ino5w/"];
+  const CURRENT_LINK = "https://OMalley1112.github.io/neon-hub-iup7n/";
+  const MIRRORS = ["https://OMalley1112.github.io/neon-hub-u0bzk/", "https://OMalley1112.github.io/neon-hub-q7m3d/", "https://OMalley1112.github.io/neon-arcade-yczbv/", "https://OMalley1112.github.io/neon-arcade-uzh9k/", "https://OMalley1112.github.io/neon-arcade-ino5w/"];
 
   const $ = id => document.getElementById(id);
 
@@ -1452,6 +1452,7 @@
 
   const OS_APPS = [
     { id: "browser",  label: "Browser",  glyph: "\u{1F310}", tint: "linear-gradient(150deg,#5ac8fa,#0a84ff)" },
+    { id: "games",    label: "Games",    glyph: "\u{1F3AE}", tint: "linear-gradient(150deg,#ff6ec7,#7b2ff7)" },
     { id: "doom",     label: "DOOM",     glyph: "\u{1F480}", tint: "linear-gradient(150deg,#ff7a52,#c11b1b)" },
     { id: "youtube",  label: "Video",    glyph: "\u25B6",     tint: "linear-gradient(150deg,#ff5252,#c62828)" },
     { id: "spotify",  label: "Music",    glyph: "\u266A",     tint: "linear-gradient(150deg,#1ed760,#0a7c39)" },
@@ -1461,10 +1462,12 @@
     { id: "ai",       label: "AI Chat",  glyph: "\u2726",     tint: "linear-gradient(150deg,#9b7bff,#5b3ff0)" },
     { id: "calendar", label: "Calendar", glyph: "\u{1F4C5}", tint: "linear-gradient(150deg,#ffb340,#ff7a00)" },
     { id: "weather",  label: "Weather",  glyph: "\u2601",     tint: "linear-gradient(150deg,#7fd0ff,#1976d2)" },
-    { id: "settings", label: "Settings", glyph: "\u2699",     tint: "linear-gradient(150deg,#a5a5b0,#5c5c66)" }
+    { id: "widgets",  label: "Widgets",  glyph: "\u{1F4CA}", tint: "linear-gradient(150deg,#4dd0ff,#2b6bff)" },
+    { id: "settings", label: "Settings", glyph: "\u2699",     tint: "linear-gradient(150deg,#a5a5b0,#5c5c66)" },
+    { id: "links",    label: "Get More Links", glyph: "\u{1F517}", tint: "linear-gradient(150deg,#8affc1,#0a9d5c)" }
   ];
   // apps that are one of the existing page panels (everything else is built on the fly)
-  const OS_PANELS = { doom: 1, youtube: 1, spotify: 1, tiktok: 1, ai: 1, settings: 1 };
+  const OS_PANELS = { doom: 1, youtube: 1, spotify: 1, tiktok: 1, ai: 1, settings: 1, links: 1 };
   const osOpen = new Map();          // id -> { el, body }
 
   // ---------------------------------------------------------- media hooks
@@ -1517,6 +1520,7 @@
     if (id === "browser") return brShellHTML("New tab");
     if (id === "shows")  return mmHTML();
     if (id === "hunter") return hnHTML();
+    if (id === "games")  return gmHTML();
 
     if (id === "calendar") {
       const now2 = new Date();
@@ -1553,6 +1557,7 @@
     if (id === "browser") wireBrowser(body);
     else if (id === "shows") wireShows(body);
     else if (id === "hunter") wireHunter(body);
+    else if (id === "games") wireGames(body);
   }
 
   // ============================================================
@@ -1924,6 +1929,89 @@
     if (go) go.addEventListener("click", () => toast("Launching through Steam\u2026"));
   }
 
+  // ============================================================
+  //  GAMES — category chips + cover-art grid, click a card and
+  //  it plays inside the window (CrazyGames embeds, verified
+  //  frame-allowed; thumbnails from their image CDN).
+  // ============================================================
+  const GM_CHIPS = ["All", "Popular", "Action", "Sports", "2 Player", "Multiplayer", "Adventure"];
+  const GM_CDN = "https://imgs.crazygames.com/";
+  const GM_Q = "?metadata=none&quality=70&width=560&height=315&fit=crop";
+  const GM_GAMES = [
+    { s: "paper-io-2",              t: "Paper.io 2",               c: "popular,multiplayer",           i: "paper-io-2_16x9/20250214024143/paper-io-2_16x9-cover" },
+    { s: "basketbros",              t: "Basketbros",               c: "sports,2-player,multiplayer",   i: "basketbros_16x9/20251107022434/basketbros_16x9-cover" },
+    { s: "basket-random",           t: "Basket Random",            c: "sports,2-player",               i: "basket-random_16x9/20240617090207/basket-random_16x9-cover" },
+    { s: "mini-golf-club",          t: "Mini Golf Club",           c: "sports,multiplayer",            i: "mini-golf-club_16x9/20260609101725/mini-golf-club_16x9-cover" },
+    { s: "crazy-flips-3d",          t: "Crazy Flips 3D",           c: "sports,popular",                i: "crazy-flips-3d_16x9/20251020061837/crazy-flips-3d_16x9-cover" },
+    { s: "qb-legend",               t: "QB Legend",                c: "sports",                        i: "qb-legend_16x9/20251222081515/qb-legend_16x9-cover" },
+    { s: "8-ball-billiards-classic", t: "8 Ball Billiards Classic", c: "sports",                       i: "8-ball-billiards-classic_16x9/20231108025958/8-ball-billiards-classic_16x9-cover" },
+    { s: "8-ball-pool-billiards-multiplayer", t: "8 Ball Pool Multiplayer", c: "multiplayer,sports",    i: "8-ball-pool-billiards-multiplayer_16x9/20260722044342/8-ball-pool-billiards-multiplayer_16x9-cover" },
+    { s: "bloxdhop-io",             t: "BloxdHop.io",              c: "multiplayer,adventure,popular", i: "bloxdhop-io_16x9/20261221130819/bloxdhop-io_16x9-cover.png" },
+    { s: "getaway-shootout",        t: "Getaway Shootout",         c: "action,2-player,popular",       i: "getaway-shootout_16x9/20241230044730/getaway-shootout_16x9-cover" },
+    { s: "build-and-crush",         t: "Build and Crush",          c: "action,adventure",              i: "build-and-crush_16x9/20261026101231/build-and-crush_16x9-cover.png" },
+    { s: "fortzone-battle-royale-xkd", t: "Fortzone Battle Royale", c: "action,multiplayer",           i: "fortzone-battle-royale-xkd_16x9/20261202060258/fortzone-battle-royale-xkd_16x9-cover.png" },
+    { s: "bloons-tower-defense-3",  t: "Bloons Tower Defense 3",   c: "action,popular",                i: "games/bloons-tower-defense-3/cover-1684226806810.png" }
+  ];
+
+  function gmHTML() {
+    const chips = GM_CHIPS.map((c, i) =>
+      '<button class="mm-chip gm-chip' + (i ? "" : " on") + '" data-gm="' +
+      (c === "2 Player" ? "2-player" : c.toLowerCase()) + '">' + brEsc(c) + "</button>").join("");
+    const cards = GM_GAMES.map(g =>
+      '<button class="gm-card" type="button" data-s="' + g.s + '" data-c="' + g.c + '">' +
+      '<img src="' + GM_CDN + g.i + GM_Q + '" alt="" loading="lazy">' +
+      "<b>" + brEsc(g.t) + "</b></button>").join("");
+    return '<div class="os-doc gm">' +
+      '<div class="gm-head"><span class="gm-ico">\u{1F3AE}</span>' +
+        '<div><h2>Tons of Games</h2>' +
+        '<p class="hint2">' + GM_GAMES.length + " games \u2014 click one and it plays right in this window.</p></div></div>" +
+      '<div class="mm-chips gm-chips">' + chips + "</div>" +
+      '<div class="gm-grid">' + cards + "</div>" +
+      '<div class="gm-play" hidden>' +
+        '<div class="gm-bar"><button class="gm-back" type="button">&larr; All games</button>' +
+          '<span class="gm-now"></span></div>' +
+        '<div class="gm-frame"><iframe id="gmFrame" title="Game" ' +
+          'allow="autoplay; fullscreen; pointer-lock; gyroscope; accelerometer" allowfullscreen></iframe></div>' +
+      "</div></div>";
+  }
+
+  function wireGames(body) {
+    const grid = body.querySelector(".gm-grid");
+    const chipsBar = body.querySelector(".gm-chips");
+    const play = body.querySelector(".gm-play");
+    const frame = body.querySelector("#gmFrame");
+    const now = body.querySelector(".gm-now");
+
+    body.querySelectorAll(".gm-chip").forEach(c => c.addEventListener("click", () => {
+      body.querySelectorAll(".gm-chip").forEach(x => x.classList.remove("on"));
+      c.classList.add("on");
+      const f = c.dataset.gm;
+      body.querySelectorAll(".gm-card").forEach(card => {
+        card.hidden = !(f === "all" || (card.dataset.c || "").split(",").indexOf(f) !== -1);
+      });
+      try { beep(700, 0.05); } catch (e) {}
+    }));
+
+    body.querySelectorAll(".gm-card").forEach(card => card.addEventListener("click", () => {
+      const g = GM_GAMES.find(x => x.s === card.dataset.s);
+      if (!g || !frame) return;
+      if (grid) grid.hidden = true;
+      if (chipsBar) chipsBar.hidden = true;
+      if (play) play.hidden = false;
+      if (now) now.textContent = g.t;
+      frame.src = "https://www.crazygames.com/embed/" + g.s;
+      try { beep(760, 0.05); } catch (e) {}
+    }));
+
+    const back = body.querySelector(".gm-back");
+    if (back) back.addEventListener("click", () => {
+      if (frame) frame.src = "about:blank";
+      if (play) play.hidden = true;
+      if (grid) grid.hidden = false;
+      if (chipsBar) chipsBar.hidden = false;
+    });
+  }
+
   // ---------------------------------------------------------- window chrome
   function osMakeWindow(id, title) {
     const w = document.createElement("div");
@@ -2023,12 +2111,18 @@
     const rec = osMakeWindow(id, app.label);
     osOpen.set(id, rec);
 
-    if (OS_PANELS[id]) {
+    if (id === "widgets") {
+      // the widget grid lives on the wallpaper; the window borrows it
+      const grid = document.getElementById("osGrid");
+      if (!grid) { rec.el.remove(); osOpen.delete(id); return; }
+      rec.body.appendChild(grid);
+    } else if (OS_PANELS[id]) {
       const panel = document.getElementById("panel-" + id);
       if (!panel) { rec.el.remove(); osOpen.delete(id); return; }
       if (id === "doom" && doomBooted) doomPause();
       rec.body.appendChild(panel);
       panel.classList.add("active");
+      if (id === "links") renderLinks();
       osMediaEnter(id);
     } else {
       rec.body.innerHTML = osSynth(id);
@@ -2046,7 +2140,12 @@
     if (!rec) return;
     osMediaLeave(id);
 
-    if (OS_PANELS[id]) {
+    if (id === "widgets") {
+      const grid = document.getElementById("osGrid");
+      const desk = document.getElementById("osDesk");
+      const wins = document.getElementById("osWins");
+      if (grid && desk && wins) desk.insertBefore(grid, wins);
+    } else if (OS_PANELS[id]) {
       const panel = document.getElementById("panel-" + id);
       if (panel) { panel.classList.remove("active"); mainEl.appendChild(panel); }
     }
@@ -2071,6 +2170,7 @@
       b.dataset.label = a.label;
       b.style.background = a.tint;
       b.innerHTML = "<span>" + a.glyph + '</span><i class="os-dot"></i>';
+      b.title = a.label;
       b.addEventListener("click", () => osOpenApp(a.id));
       osDock.appendChild(b);
     });
@@ -2101,6 +2201,8 @@
     const t = $("osTime"); if (t) t.textContent = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     const w = $("osDay");  if (w) w.textContent = d.toLocaleDateString([], { weekday: "long" });
     const x = $("osDate"); if (x) x.textContent = d.toLocaleDateString([], { month: "long", day: "numeric", year: "numeric" });
+    const s = $("osSTime"); if (s) s.textContent = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const sd = $("osSDay"); if (sd) sd.textContent = d.toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" });
   }
 
   function osCalendar() {
@@ -2191,11 +2293,12 @@
     osLayer.hidden = false;
     try { localStorage.setItem("na_mode", "os"); } catch (e) {}
     osTick(); osCalendar(); osWxHours(); osFocusInit(); osTasksInit();
-    // A fresh desktop opens the browser — but only when there is room for it
-    // beside the widgets. On a narrow screen the window would just bury them.
-    const wide = osWins && osWins.getBoundingClientRect().width >= 900;
-    if (osOpen.size === 0 && wide) osOpenApp("browser");
-    toast("OS mode \u2014 tap an app in the dock. CLEAN BROWSER takes you back.");
+    // Clean desktop first (reference layout): no window until you ask for one.
+    if (osOpen.size === 0) {
+      const si = $("osSearchIn");
+      if (si) setTimeout(() => { try { si.focus(); } catch (e) {} }, 140);
+    }
+    toast("OS mode \u2014 search from the desktop or tap an app icon.");
   }
 
   function osExitMode() {
@@ -2218,6 +2321,27 @@
     if (enter) enter.addEventListener("click", osEnterMode);
     const exit = $("osExit");
     if (exit) exit.addEventListener("click", osExitMode);
+
+    // desktop search — same engine as the Browser window's omnibox
+    const sform = $("osSearchForm");
+    if (sform) sform.addEventListener("submit", e => {
+      e.preventDefault();
+      const inp = $("osSearchIn");
+      const q = inp ? inp.value.trim() : "";
+      if (!q) return;
+      osOpenApp("browser");
+      const rec = osOpen.get("browser");
+      const url = rec && rec.body.querySelector(".br-url");
+      if (url) {
+        url.value = q;
+        url.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+      }
+      if (inp) inp.value = "";
+      try { beep(700, 0.05); } catch (err) {}
+    });
+
+    const gml = $("osGml");
+    if (gml) gml.addEventListener("click", () => osOpenApp("links"));
 
     const mw = $("osMWindow"), dw = $("osDropWindow");
     if (mw && dw) mw.addEventListener("click", e => { e.stopPropagation(); osToggleDrop(mw, dw); });

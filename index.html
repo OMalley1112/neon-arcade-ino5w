@@ -312,6 +312,8 @@
           <button class="chat-chip">Write a short poem about gaming</button>
           <button class="chat-chip">Give me 3 video game ideas</button>
           <button class="chat-chip">Explain something interesting</button>
+          <button class="chat-chip">Generate a Discord reply</button>
+          <button class="chat-chip">Find a bug in my code</button>
         </div>
 
         <div class="chat-input">
@@ -488,12 +490,13 @@
           <b>Using OS mode</b>
           <span>Drag a window by its title bar.</span>
           <span>Red closes &middot; yellow hides &middot; green maximises.</span>
-          <span>Tap an app in the dock to open it.</span>
+          <span>Tap an app icon or search from the desktop.</span>
           <span>Widgets are live &mdash; click Focus to log a session.</span>
         </div>
       </div>
     </div>
     <div class="os-mb-r">
+      <button class="os-gml" id="osGml" type="button">GET MORE LINKS</button>
       <span class="os-pill" id="osNet">&#128268; online</span>
       <span class="os-pill" id="osBatt">&#128267; &mdash;</span>
       <button class="os-mode" id="osExit" title="Back to the tabbed site">CLEAN BROWSER</button>
@@ -502,8 +505,18 @@
 
   <div class="os-desk" id="osDesk">
 
+    <!-- desktop home: centered search + app icons over the wallpaper -->
+    <div class="os-home" id="osHome">
+      <form class="os-search" id="osSearchForm" autocomplete="off">
+        <svg class="os-search-i" viewBox="0 0 24 24" fill="none" stroke="#5f6368" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <input id="osSearchIn" type="text" placeholder="Search the web or type a URL" spellcheck="false">
+        <button class="os-search-go" type="submit" title="Search">&#8594;</button>
+      </form>
+      <div class="os-dock" id="osDock"></div>
+    </div>
+
     <!-- widgets -->
-    <div class="os-grid">
+    <div class="os-grid" id="osGrid">
       <div class="os-card os-c-time">
         <div class="os-time" id="osTime">--:--</div>
         <div class="os-day" id="osDay">&mdash;</div>
@@ -545,7 +558,10 @@
     <!-- windows are created here -->
     <div class="os-wins" id="osWins"></div>
 
-    <div class="os-dock" id="osDock"></div>
+    <div class="os-status">
+      <span class="os-st-l">NEON/OS <i>&middot;</i> <span id="osSDay">&mdash;</span></span>
+      <span class="os-st-r">&#128266; &#128246; &#128268; &#128267; <b id="osSTime">--:--</b></span>
+    </div>
   </div>
 </div>
 
